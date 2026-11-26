@@ -258,6 +258,7 @@ if (result.ok) {
 | Error                   | Returned by                         | Meaning                                                                                  |
 | ----------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
 | `ThresholdReachedError` | Position functions                  | The position is valid but long, `error.position` contains it. Space the positions again. |
+| `CollisionRiskError`    | Position functions                  | The random digits of the noise didn't fit whole: the position is valid but more likely to collide, `error.random` tells how many fit. |
 | `OverflowError`         | Position functions                  | There is no valid position, `error.position` contains the position that failed.         |
 | `SystemMismatchError`   | `next`, `previous` and `core`       | The position was created by a system with a different configuration.                    |
 | `InvalidCharacterError` | `forge`                             | The string contains a character that is not a digit, `error.index` tells which one.      |
@@ -420,6 +421,29 @@ Every `LexicalError` contains a `type` field:
 | `"duplicate-id"` | An item with an id that already exists in the list.                                  |
 | `"not-ordered"`  | `set` received rows that are not sorted by position, use the `untrusted` option.     |
 | `"map-overflow"` | The list structure is corrupted.                                                     |
+
+## Concurrent edits (noise)
+
+When two clients move an item into the same gap at the same time, both get the **same** position and the unique constraint of the database rejects one of the writes. With `noise` every new position ends with random digits, so both writes succeed:
+
+```js
+import Staquia, { Noise } from "staquia";
+
+const system = Staquia.default({ noise: Noise.High }); // or { noise: "high" }
+```
+
+| Noise              | Random digits | Collision odds of two clients (default system) | Moves into one gap (default system) |
+| ------------------ | ------------- | ---------------------------------------------- | ----------------------------------- |
+| `"off"` (default)  | 0             | always the same position                       | 110 to 121                          |
+| `"low"`            | 1             | 1 in 1,026                                     | 82 to 97                            |
+| `"high"`           | 2             | 1 in about a million                           | 75 to 88                            |
+
+- The two items keep an arbitrary but **stable** order: the strings never change, so every client and every `ORDER BY` sees the same one.
+- Positions still sort as **plain strings** (`COLLATE "C"`): the random digits never make a position pass its neighbor, and a position never ends with the zero.
+- A collision needs the same gap, the same moment (before the clients see each other's writes) and the same random digits: with `k` clients about `k(k-1)/2 / (base^(r-1) * (base-1))`. Systems with a small base have higher odds (`alphabet` with `"high"`: 1 in 702), and the unique constraint catches the rest: that client retries.
+- The digits are taken from `lz`, so fewer moves fit into the same gap (measured above, depending on the direction of the moves). When they don't fit whole a `CollisionRiskError` is returned with the valid position (after the threshold, before the overflow): `repair` the list.
+- Only `start`, `next`, `previous` and `core` (and so `push`, `unshift` and `move`) are noisy. `rebalance`, `sort`, `set` and `repair` stay deterministic.
+- `random` replaces `Math.random`, for example with a seeded generator in tests: `Staquia.default({ noise: "high", random: seeded })`.
 
 ## Storing positions in a database
 

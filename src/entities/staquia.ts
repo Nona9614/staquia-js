@@ -15,7 +15,22 @@ import Digits from "./digits.js";
 import Position from "./position.js";
 // Errors
 import OverflowError from "../errors/overflow-error.js";
+import CollisionRiskError from "../errors/collision-risk-error.js";
+import ThresholdReachedError from "../errors/threshold-reached-error.js";
+import isForeign from "../aggregates/forger/is-foreign.js";
 import { IPositionError } from "../errors/position-error.js";
+// Results
+import { Err } from "../result.js";
+// Unions
+import Noise, { noiseDigits } from "../unions/noise.js";
+
+/**
+ * The key of the system without noise, used by `LexicalList` to space positions again (`rebalance`, `sort`, `set`,
+ * `repair`), which never need random digits. It is not exported by the package, so it is not part of the public API.
+ *
+ * @hidden
+ */
+export const exact = Symbol("staquia.exact");
 
 /**
  * The key of the internal spread used by `LexicalList.repair`. It is not exported by the package, so it is not
@@ -64,6 +79,8 @@ export const stackRoom = Symbol("staquia.stackRoom");
  */
 export default class Staquia implements IForger, IOverflowVerifier {
   #system!: IComplexSystem;
+  #noise: Noise = "off";
+  #random: () => number = Math.random;
 
   /**
    * Creates the default number system, ready for production: the zero `!`, the digits from
@@ -183,6 +200,8 @@ export default class Staquia implements IForger, IOverflowVerifier {
     const staquia = new Staquia();
     const crafter: ICrafter = { number: options?.number ?? Digits, position: options?.position ?? Position };
     staquia.#system = NumberSystem.create(crafter, "", "", "", ln, lz, fϰ, characters);
+    staquia.#noise = options?.noise ?? "off";
+    staquia.#random = options?.random ?? Math.random;
     return staquia;
   }
 
@@ -216,6 +235,8 @@ export default class Staquia implements IForger, IOverflowVerifier {
     const staquia = new Staquia();
     const crafter: ICrafter = { number: options?.number ?? Digits, position: options?.position ?? Position };
     staquia.#system = NumberSystem.create(crafter, zero, first, last, ln, lz, fϰ);
+    staquia.#noise = options?.noise ?? "off";
+    staquia.#random = options?.random ?? Math.random;
     return staquia;
   }
 
@@ -229,24 +250,156 @@ export default class Staquia implements IForger, IOverflowVerifier {
     return this.#system.forge(string);
   }
 
-  /** {@inheritDoc IForger.start} */
+  /** How many random digits end every new position, see `Noise`. */
+  get noise(): Noise {
+    return this.#noise;
+  }
+
+  /**
+   * {@inheritDoc IForger.start}
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   */
   start(): IPositionResult {
-    return this.#system.start();
+    return this.#stack(this.#system.start());
   }
 
-  /** {@inheritDoc IForger.core} */
+  /**
+   * {@inheritDoc IForger.core}
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   */
   core(previous: IPosition | IPositionResult, next: IPosition | IPositionResult): IPositionResult {
-    return this.#system.core(previous, next);
+    return this.#core(previous, next);
   }
 
-  /** {@inheritDoc IForger.next} */
+  /**
+   * {@inheritDoc IForger.next}
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   */
   next(reference: IPosition | IPositionResult): IPositionResult {
-    return this.#system.next(reference);
+    return this.#stack(this.#system.next(reference));
   }
 
-  /** {@inheritDoc IForger.previous} */
+  /**
+   * {@inheritDoc IForger.previous}
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   */
   previous(reference: IPosition | IPositionResult): IPositionResult {
-    return this.#system.previous(reference);
+    return this.#stack(this.#system.previous(reference));
+  }
+
+  /**
+   * The system without noise.
+   *
+   * @hidden
+   */
+  get [exact](): IComplexSystem {
+    return this.#system;
+  }
+
+  /**
+   * `count` random digits: the last one is never the zero, so the position never ends with it (a position and the
+   * same one ending with zeroes are different strings but equal positions).
+   */
+  #randomDigits(count: number): number[] {
+    const base = this.#system.base;
+    const digits: number[] = [];
+    for (let k = 0; k < count; k++) {
+      const last = k + 1 === count;
+      const choices = last ? base - 1 : base;
+      // `x * choices` can round up to `choices` when `x` is very close to 1
+      const digit = Math.min(Math.floor(this.#random() * choices), choices - 1);
+      digits.push(digit + (last ? 1 : 0));
+    }
+    return digits;
+  }
+
+  /**
+   * The position with these digits and the random ones. When they don't fit whole in `ln + lz`, as many as fit,
+   * returned inside a `CollisionRiskError`.
+   */
+  #withNoise(digits: number[]): IPositionResult {
+    const system = this.#system;
+    const wanted = noiseDigits(this.#noise);
+    const random = Math.min(wanted, Math.max(system.lmax - digits.length, 0));
+    const all = [...digits, ...this.#randomDigits(random)];
+    const position = system.forge(all.map((digit) => system.getCharacter(digit)).join(""));
+    if (random === wanted) return position;
+    if (position.ok) return new Err(CollisionRiskError.create(position.value, random));
+    if (position.error instanceof ThresholdReachedError) return new Err(CollisionRiskError.create(position.error.position, random));
+    return position;
+  }
+
+  /** Adds the noise to a stacked position (`start`, `next`, `previous`): its `N` and the random digits. */
+  #stack(exact: IPositionResult): IPositionResult {
+    if (this.#noise === "off") return exact;
+    let position: IPosition;
+    if (exact.ok) position = exact.value;
+    else if (exact.error instanceof ThresholdReachedError) position = exact.error.position;
+    else return exact;
+    return this.#withNoise(digitsOf(position).slice(0, this.#system.ln));
+  }
+
+  /**
+   * A position between two others that ends with the random digits.
+   *
+   * The deterministic part `U` is the shortest integer of `width` digits (from `ln`) whose whole range of suffixes
+   * is between both positions: `U >= previous` and `U + 1 <= next`. So any random digits after it keep the order of
+   * the strings (`U` is never the start of `next`). The Rust `core` does the same, digit by digit, so both languages
+   * create the same positions with the same random numbers.
+   */
+  #core(previous: IPosition | IPositionResult, next: IPosition | IPositionResult): IPositionResult {
+    const system = this.#system;
+    if (this.#noise === "off") return system.core(previous, next);
+    let low: IPosition;
+    let high: IPosition;
+    if ("ok" in previous) {
+      if (!previous.ok) return previous;
+      low = previous.value;
+    } else low = previous;
+    if ("ok" in next) {
+      if (!next.ok) return next;
+      high = next.value;
+    } else high = next;
+    // Positions of other systems have different digits
+    const foreign = isForeign(system, low) ?? isForeign(system, high);
+    if (foreign) return foreign;
+    if (low.greater(high)) [low, high] = [high, low];
+
+    const l = digitsOf(low);
+    const h = digitsOf(high);
+    const base = system.base;
+    for (let width = system.ln; width < system.lmax; width++) {
+      // `width + 1` digits, the most significant first: the first one only holds a carry
+      const read = (digits: number[]) => [0, ...Array.from({ length: width }, (_, i) => digits[i] ?? 0)];
+      // The smallest `U` not below `previous`, and the first one past the room before `next`
+      const first = read(l);
+      if (l.slice(width).some((digit) => digit !== 0)) add(first, [1], base);
+      const end = read(h);
+      if (compareDigits(end, first) <= 0) continue;
+      // The middle of `first..end`
+      const one = new Array<number>(end.length).fill(0);
+      one[one.length - 1] = 1;
+      const span = substract(substract(end, first, base), one, base);
+      add(first, divide(span, 2, base), base);
+      return this.#withNoise(first.slice(1));
+    }
+    // Not even one random digit fits: the position without noise
+    const position = system.core(low, high);
+    if (position.ok) return new Err(CollisionRiskError.create(position.value, 0));
+    if (position.error instanceof ThresholdReachedError) return new Err(CollisionRiskError.create(position.error.position, 0));
+    return position;
   }
 
   /** {@inheritDoc IOverflowVerifier.hasOverflow} */
@@ -298,12 +451,6 @@ export default class Staquia implements IForger, IOverflowVerifier {
     const system = this.#system;
     const { ln, base } = system;
     const limit = Math.min(ln + 2, system.lϰ - 1, system.lmax);
-    const digitsOf = (position: IPosition) => {
-      const number = position.digits();
-      const digits: number[] = [];
-      for (let i = number.upperBound; i >= number.lowerBound; i--) digits.push(number.get(i));
-      return digits;
-    };
     const l = digitsOf(left);
     const r = digitsOf(right);
     const divisor = count + 1;
@@ -330,6 +477,20 @@ export default class Staquia implements IForger, IOverflowVerifier {
     }
     return undefined;
   }
+}
+
+/** The digits of a position, the most significant first. */
+function digitsOf(position: IPosition): number[] {
+  const number = position.digits();
+  const digits: number[] = [];
+  for (let i = number.upperBound; i >= number.lowerBound; i--) digits.push(number.get(i));
+  return digits;
+}
+
+/** Compares two digit vectors of the same length. */
+function compareDigits(a: number[], b: number[]): number {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
+  return 0;
 }
 
 /** `number += other`, both with the most significant digit first and `other` aligned to the right. */

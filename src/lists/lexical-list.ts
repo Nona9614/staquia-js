@@ -1,5 +1,5 @@
 // Entities
-import Staquia, { spread, stackRoom } from "../entities/staquia.js";
+import Staquia, { exact, spread, stackRoom } from "../entities/staquia.js";
 // Errors
 import LexicalError from "../errors/lexical-error.js";
 // Results
@@ -532,7 +532,7 @@ export default class LexicalList<K, T extends Item<K>> {
    * @returns `false` if there is no room for some position.
    */
   #fill(entries: SetEntry<K, T>[]): boolean {
-    const system = this.#system;
+    const system = this.#system[exact];
 
     const bisect = (from: number, to: number, left: IPosition, right: IPosition): boolean => {
       if (from >= to) return true;
@@ -582,11 +582,11 @@ export default class LexicalList<K, T extends Item<K>> {
    * @returns The error if the system has no room for all the entries.
    */
   #respace(entries: SetEntry<K, T>[]): Err<LexicalError> | undefined {
-    let reference: IPositionResult = this.#system.start();
+    let reference: IPositionResult = this.#system[exact].start();
     for (let i = 0; i < entries.length; i++) {
       if (!reference.ok) return new Err(LexicalError.from(reference.error));
       entries[i]!.position = reference.value;
-      if (i + 1 < entries.length) reference = this.#system.next(reference.value);
+      if (i + 1 < entries.length) reference = this.#system[exact].next(reference.value);
     }
     return undefined;
   }
@@ -639,7 +639,7 @@ export default class LexicalList<K, T extends Item<K>> {
     list.sort(compareFn);
 
     // All or nothing: verifies the room for every position before changing any item
-    const _start = this.#system.start();
+    const _start = this.#system[exact].start();
     if (!_start.ok) return new Err(LexicalError.from(_start.error));
     const room = this.#system[stackRoom](list.length);
     if (room) return new Err(LexicalError.from(room));
@@ -663,7 +663,7 @@ export default class LexicalList<K, T extends Item<K>> {
       if (!item) continue;
 
       // Can't fail: the room check verified that every `next` fits
-      const next = this.#system.next(currentPosition);
+      const next = this.#system[exact].next(currentPosition);
       if (!next.ok) return new Err(LexicalError.from(next.error));
       currentPosition = next.value;
 
@@ -793,7 +793,7 @@ export default class LexicalList<K, T extends Item<K>> {
     const positions: IPosition[] = [];
     let reference = (left ?? right)!;
     for (let k = 0; k < count; k++) {
-      const position = left ? this.#system.next(reference) : this.#system.previous(reference);
+      const position = left ? this.#system[exact].next(reference) : this.#system[exact].previous(reference);
       if (!position.ok) return undefined;
       positions.push((reference = position.value));
     }

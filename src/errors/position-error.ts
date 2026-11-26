@@ -2,7 +2,7 @@ import IPosition from "../interfaces/position.js";
 
 /**
  * Any error returned by the position functions: an `OverflowError`, a `ThresholdReachedError`,
- * a `SystemMismatchError` or an `InvalidCharacterError`. Use `instanceof` with the error classes
+ * a `CollisionRiskError`, a `SystemMismatchError` or an `InvalidCharacterError`. Use `instanceof` with the error classes
  * (or their `true` discriminator fields) to know which one it is.
  *
  * @example
@@ -36,6 +36,14 @@ export type IPositionError = Error &
         readonly position: IPosition;
         /** `true` if the position was created by another number system, `false` otherwise. */
         readonly isMismatch: boolean;
+      }
+    | {
+        /** The valid position with fewer random digits than the noise. */
+        readonly position: IPosition;
+        /** How many random digits the position has. */
+        readonly random: number;
+        /** `true` if the random digits of the noise didn't fit whole, `false` otherwise. */
+        readonly isCollisionRisk: boolean;
       }
     | {
         /** The string that was forged. */

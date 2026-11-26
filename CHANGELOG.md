@@ -12,6 +12,8 @@ Select a Staquia version below to view the changelog history:
 ## Unreleased
 
 - **Partial rebalance:** `LexicalList.repair(id, reach?)` spaces again only the positions around an item, keeping the order, to retry after a `"position"` error. The item and `reach` items on each side of it (`LexicalList.DEFAULT_REACH`, `8`) get positions spread evenly between the two items around them, at most two digits longer than `N`; when they don't fit the reach is doubled. A window that reaches an end stacks its positions from the other side, one that covers the whole list is a `rebalance()`. All or nothing, and it returns only the affected items (a `"not-found"` error for an unknown id). The same positions as the Rust `repair`.
+- **Noise (concurrent edits):** the `noise` option (`"off"`, `"low"` or `"high"`, also as `Noise.Off`...: 0, 1 or 2 random digits at the end of every new position) and `random` (`Math.random` by default), in `Staquia.create` and every preset. Two clients moving an item into the same gap at the same time get different positions (1 in about a million to collide with `"high"` on the default system), and positions still sort as plain strings. Only `start`, `next`, `previous` and `core` are noisy; `rebalance`, `sort`, `set` and `repair` stay deterministic. `"off"` by default: nothing changes without it.
+- New `CollisionRiskError` (`isCollisionRisk`, `position`, `random`): the random digits didn't fit whole, the position is valid but more likely to collide. `system.noise` tells the noise of a system.
 
 ## V0.6.0
 

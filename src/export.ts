@@ -8,6 +8,7 @@ import LexicalItem from "./lists/lexical-item.js";
 import LexicalError from "./errors/lexical-error.js";
 import OverflowError from "./errors/overflow-error.js";
 import ThresholdReachedError from "./errors/threshold-reached-error.js";
+import CollisionRiskError from "./errors/collision-risk-error.js";
 import SystemMismatchError from "./errors/system-mismatch-error.js";
 import InvalidCharacterError from "./errors/invalid-character-error.js";
 // Results
@@ -36,6 +37,7 @@ import type { Item } from "./lists/lexical-item.js";
 import IStaquiaOptions, { IPresetOptions } from "./interfaces/options.js";
 import Ordering from "./unions/ordering.js";
 import HalfMode from "./unions/half-mode.js";
+import Noise from "./unions/noise.js";
 
 export {
   IAlgorithms,
@@ -64,7 +66,7 @@ export {
 };
 
 // Named exports
-export { Digits, Position, LexicalList, LexicalItem, LexicalError, OverflowError, ThresholdReachedError, SystemMismatchError, InvalidCharacterError, Ok, Err };
+export { Digits, Position, LexicalList, LexicalItem, LexicalError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Noise, Ok, Err };
 
 // Exports staquia as default
 export default Staquia;
