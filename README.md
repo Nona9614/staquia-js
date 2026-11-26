@@ -100,7 +100,7 @@ Repeated reinsertions in the same gap make `Z` longer. To avoid running out of r
 | **Threshold reached** | The position length reaches `lϰ`, calculated from the factor `fϰ`                    | The positions in that area are getting long, it is time to space them again.                  |
 | **Overflow**          | The position length is bigger than `ln + lz`, or `N` has no `next`/`previous` value  | There is no valid position, the positions must be spaced again before inserting.              |
 
-Spacing the positions again is done rebalancing the list (see [`rebalance`](#sorting-and-rebalancing)).
+Spacing the positions again is done repairing the area around the item (see [`repair`](#repairing-a-gap)), or rebalancing the whole list (see [`rebalance`](#sorting-and-rebalancing)).
 
 ## Creating a system
 
@@ -384,6 +384,28 @@ if (result.ok) {
 ```
 
 Both are all or nothing: the room for every position is verified before anything changes, so when the system has no room for every item a `"position"` error is returned and neither the list nor your objects are changed.
+
+### Repairing a gap
+
+`rebalance` changes almost every position of the list. When a `move` fails with a `"position"` error, `repair` spaces again only the positions around that item, keeping the order: the item and `reach` items on each side of it (`LexicalList.DEFAULT_REACH`, `8`, by default) get new positions spread evenly between the two items around them, which don't change.
+
+```js
+const moved = list.move(id, previous, next);
+if (!moved.ok && moved.error.type === "position") {
+  const repaired = list.repair(previous);
+  if (repaired.ok) {
+    const affected = repaired.value; // Save these rows, usually 17 or fewer
+    list.move(id, previous, next); // Fits again
+  }
+}
+
+// Starts with 32 items on each side
+list.repair(previous, 32);
+```
+
+- The new positions are as short as possible, at most two digits longer than `N`. When the items don't fit in that length the reach is doubled and it tries again, so a crowded area takes a few more items.
+- A window that reaches the start or the end of the list stacks its positions from the other side, and one that covers the whole list is a `rebalance`.
+- It returns only the items whose position changed. Like `rebalance` it is all or nothing: the positions are computed before anything changes, and `"not-found"` is returned when there is no item with the id.
 
 ### List errors
 

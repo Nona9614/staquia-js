@@ -17,6 +17,14 @@ import Position from "./position.js";
 import OverflowError from "../errors/overflow-error.js";
 import { IPositionError } from "../errors/position-error.js";
 
+/**
+ * The key of the internal spread used by `LexicalList.repair`. It is not exported by the package, so it is not
+ * part of the public API.
+ *
+ * @hidden
+ */
+export const spread = Symbol("staquia.spread");
+
 /** The characters of `Staquia.ascii()`: `!` as the zero and printable ASCII from `#` to `~` without `'`, `\` and `` ` ``. */
 const ASCII = "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~";
 /** The characters of `Staquia.urlSafe()`: the URL safe base64 characters sorted by their code, `-` as the zero. */
@@ -274,4 +282,90 @@ export default class Staquia implements IForger, IOverflowVerifier {
     const edge = system.forge(system.last.repeat(system.ln));
     return edge.ok ? OverflowError.limit(edge.value, "next") : edge.error;
   }
+  /**
+   * Gives `count` positions spread evenly between `left` and `right`, as short as possible but never longer than
+   * `ln + 2` digits (nor reaching the threshold).
+   *
+   * Each length `width` is tried from `ln + 1`: both walls are read as integers of `width` digits (`left`
+   * truncated, `right` rounded up), and the gap between them is divided in `count + 1` equal steps. The zeroes at
+   * the end of `Z` are removed, keeping one digit. The Rust `spread` does the same, digit by digit, so both
+   * languages create the same positions.
+   *
+   * @returns The positions in order, or `undefined` if they don't fit in that length.
+   * @hidden
+   */
+  [spread](left: IPosition, right: IPosition, count: number): IPosition[] | undefined {
+    const system = this.#system;
+    const { ln, base } = system;
+    const limit = Math.min(ln + 2, system.lϰ - 1, system.lmax);
+    const digitsOf = (position: IPosition) => {
+      const number = position.digits();
+      const digits: number[] = [];
+      for (let i = number.upperBound; i >= number.lowerBound; i--) digits.push(number.get(i));
+      return digits;
+    };
+    const l = digitsOf(left);
+    const r = digitsOf(right);
+    const divisor = count + 1;
+    for (let width = ln + 1; width <= limit; width++) {
+      // `width + 1` digits, the most significant first: the first one only holds a carry
+      const read = (digits: number[]) => [0, ...Array.from({ length: width }, (_, i) => digits[i] ?? 0)];
+      const low = read(l);
+      const high = read(r);
+      if (r.slice(width).some((digit) => digit !== 0)) add(high, [1], base);
+      const gap = substract(high, low, base);
+      const step = divide(gap, divisor, base);
+      if (step.every((digit) => digit === 0)) continue;
+      const current = low;
+      const positions: IPosition[] = [];
+      for (let k = 0; k < count; k++) {
+        add(current, step, base);
+        const digits = current.slice(1);
+        while (digits.length > ln + 1 && digits[digits.length - 1] === 0) digits.pop();
+        const position = system.forge(digits.map((digit) => system.getCharacter(digit)).join(""));
+        if (!position.ok) return undefined;
+        positions.push(position.value);
+      }
+      return positions;
+    }
+    return undefined;
+  }
+}
+
+/** `number += other`, both with the most significant digit first and `other` aligned to the right. */
+function add(number: number[], other: number[], base: number) {
+  let carry = 0;
+  const offset = number.length - other.length;
+  for (let i = number.length - 1; i >= 0; i--) {
+    const digit = number[i]! + (i >= offset ? other[i - offset]! : 0) + carry;
+    number[i] = digit % base;
+    carry = Math.floor(digit / base);
+  }
+}
+
+/** `high - low` for `high >= low`, both of the same length. */
+function substract(high: number[], low: number[], base: number): number[] {
+  const result = new Array<number>(high.length).fill(0);
+  let borrow = 0;
+  for (let i = high.length - 1; i >= 0; i--) {
+    const subtrahend = low[i]! + borrow;
+    if (high[i]! >= subtrahend) {
+      result[i] = high[i]! - subtrahend;
+      borrow = 0;
+    } else {
+      result[i] = high[i]! + base - subtrahend;
+      borrow = 1;
+    }
+  }
+  return result;
+}
+
+/** `number / divisor`, rounded down. */
+function divide(number: number[], divisor: number, base: number): number[] {
+  let remainder = 0;
+  return number.map((digit) => {
+    const value = remainder * base + digit;
+    remainder = value % divisor;
+    return Math.floor(value / divisor);
+  });
 }

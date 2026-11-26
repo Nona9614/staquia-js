@@ -1,5 +1,5 @@
 // Entities
-import Staquia, { stackRoom } from "../entities/staquia.js";
+import Staquia, { spread, stackRoom } from "../entities/staquia.js";
 // Errors
 import LexicalError from "../errors/lexical-error.js";
 // Results
@@ -57,6 +57,9 @@ const ordering = (a: IPosition, b: IPosition) => {
  * if (moved.ok) console.log(publish.position); // "mmmmmn", save only this task
  */
 export default class LexicalList<K, T extends Item<K>> {
+  /** How many items `repair` takes on each side of the item at first. */
+  static readonly DEFAULT_REACH = 8;
+
   #system: Staquia;
   #list: Map<K, LexicalItem<K, T>> = new Map();
   #selected: LexicalItem<K, T> | undefined = undefined;
@@ -709,6 +712,92 @@ export default class LexicalList<K, T extends Item<K>> {
   rebalance(): Result<[LexicalItem<K, T>[], LexicalItem<K, T>[]], LexicalError> {
     // `Array.prototype.sort` is stable, so equal items keep the current order
     return this.sort(() => 0);
+  }
+  /**
+   * Spaces again the positions around an item, keeping the order: a fast `rebalance` that only changes the items
+   * near it. Use it when an operation on that item returns a `"position"` error (the threshold or the overflow
+   * was reached), then try again.
+   *
+   * The item and `reach` items on each side of it get new positions spread evenly between the two items around
+   * them, which don't change. When they don't fit at a short length (at most two digits longer than `N`), the
+   * reach is doubled and it tries again. A window that reaches an end of the list stacks its positions from the
+   * other side, and one that covers the whole list is a `rebalance`. It is all or nothing: the positions are
+   * computed before anything changes.
+   *
+   * @example
+   * import Staquia, { LexicalList } from "staquia";
+   *
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * for (let id = 1; id <= 40; id++) list.push({ id, position: "" });
+   *
+   * // Moves each new item right after the last moved one, into the same gap: the positions get longer
+   * let previous = 10;
+   * let id = 41;
+   * for (; ; id++) {
+   *   list.push({ id, position: "" });
+   *   if (!list.move(id, previous, 11).ok) break; // that gap is exhausted
+   *   previous = id;
+   * }
+   *
+   * const repaired = list.repair(previous);
+   * if (repaired.ok) console.log(repaired.value.length); // 17, only the items near it: save these
+   * list.move(id, previous, 11); // fits again
+   *
+   * @param id The id of the item, usually the one whose operation failed.
+   * @param reach How many items to take on each side at first, `LexicalList.DEFAULT_REACH` (8) by default.
+   * @returns The items whose position changed (only these need to be saved), or a `"not-found"` error if there
+   * is no item with `id`, or a `"position"` error if the system has no room for every item.
+   */
+  repair(id: K | undefined | null, reach: number = LexicalList.DEFAULT_REACH): Result<LexicalItem<K, T>[], LexicalError> {
+    const item = this.#list.get(id!);
+    if (!item) return new Err(LexicalError.notFound(id));
+    let current = Number.isFinite(reach) && reach > 0 ? Math.floor(reach) : 0;
+    for (;;) {
+      const window = this.#window(item, current);
+      const left = this.#list.get(window[0]!.previous!);
+      const right = this.#list.get(window[window.length - 1]!.next!);
+      if (!left && !right) {
+        const rebalanced = this.rebalance();
+        return rebalanced.ok ? new Ok(rebalanced.value[0]) : new Err(rebalanced.error);
+      }
+      const positions = this.#positionsBetween(left?.position, right?.position, window.length);
+      if (positions) {
+        const affected: LexicalItem<K, T>[] = [];
+        window.forEach((entry, k) => {
+          const position = positions[k]!;
+          if (entry.position.compare(position) !== "equal") {
+            entry.position = position;
+            affected.push(entry);
+          }
+        });
+        return new Ok(affected);
+      }
+      current = Math.max(current * 2, 1);
+    }
+  }
+  /** The item and up to `reach` items on each side of it, in order. */
+  #window(item: LexicalItem<K, T>, reach: number): LexicalItem<K, T>[] {
+    const before: LexicalItem<K, T>[] = [];
+    for (let walker = this.#list.get(item.previous!); walker && before.length < reach; walker = this.#list.get(walker.previous!)) {
+      before.push(walker);
+    }
+    const after: LexicalItem<K, T>[] = [];
+    for (let walker = this.#list.get(item.next!); walker && after.length < reach; walker = this.#list.get(walker.next!)) {
+      after.push(walker);
+    }
+    return [...before.reverse(), item, ...after];
+  }
+  /** `count` positions between two walls: spread between both, or stacked from the only one. */
+  #positionsBetween(left: IPosition | undefined, right: IPosition | undefined, count: number): IPosition[] | undefined {
+    if (left && right) return this.#system[spread](left, right, count);
+    const positions: IPosition[] = [];
+    let reference = (left ?? right)!;
+    for (let k = 0; k < count; k++) {
+      const position = left ? this.#system.next(reference) : this.#system.previous(reference);
+      if (!position.ok) return undefined;
+      positions.push((reference = position.value));
+    }
+    return left ? positions : positions.reverse();
   }
   /**
    * Gets the item at an index of the list order, walking from the first item.

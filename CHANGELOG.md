@@ -2,11 +2,16 @@
 
 Select a Staquia version below to view the changelog history:
 
+- [Unreleased](#unreleased)
 - [Staquia 0.6.0](#V0.6.0) **Current**
 - [Staquia 0.5.1](#V0.5.1)
 - [Staquia 0.5.0](#V0.5.0)
 - [Staquia 0.4.0](#V0.4.0) **Unstable, do not use**
 - [Staquia 0.3.4](#V0.3.4)
+
+## Unreleased
+
+- **Partial rebalance:** `LexicalList.repair(id, reach?)` spaces again only the positions around an item, keeping the order, to retry after a `"position"` error. The item and `reach` items on each side of it (`LexicalList.DEFAULT_REACH`, `8`) get positions spread evenly between the two items around them, at most two digits longer than `N`; when they don't fit the reach is doubled. A window that reaches an end stacks its positions from the other side, one that covers the whole list is a `rebalance()`. All or nothing, and it returns only the affected items (a `"not-found"` error for an unknown id). The same positions as the Rust `repair`.
 
 ## V0.6.0
 
