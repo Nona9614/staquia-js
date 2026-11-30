@@ -12,11 +12,13 @@ import {
   greater,
   greaterOrEqual,
   isEmpty,
+  length,
   isKeyZero,
   isZero,
   less,
   lessOrEqual,
   pop,
+  shrink,
   reference,
   remove,
   setDigit,
@@ -78,11 +80,16 @@ export default class AlphabeticalDigits implements IDigits {
   expand = expand;
   extend = extend;
   pop = pop;
+  shrink = shrink;
   remove = remove;
   clone = clone(AlphabeticalDigits);
   isKeyZero = isKeyZero;
   isZero = isZero;
   isEmpty = isEmpty;
+  declare readonly length: number;
+  static {
+    Object.defineProperty(this.prototype, "length", length);
+  }
   equal = equal;
   compare = compare;
   greater = greater;

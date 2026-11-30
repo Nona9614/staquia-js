@@ -498,6 +498,43 @@ class AlgorithmsTest extends Spec {
     expect(result.toString(), '"number"').to.equal("a");
   }
   //#endregion
+
+  //#region `add` Tests
+  @test("Should add two numbers carrying between digits", "add")
+  add_number_az_and_number_b() {
+    const add = inject(algorithms.add, this.system, this.crafter);
+    const result = add(AlphabeticalDigits.from("az"), AlphabeticalDigits.from("b")) as AlphabeticalDigits;
+    expect(result.upperBound, '"upperBound"').to.equal(1);
+    expect(result.toString(), '"number"').to.equal("ba");
+  }
+
+  @test("Should keep the leading zeroes and grow one digit when the sum carries beyond them", "add")
+  add_keeps_the_length() {
+    const add = inject(algorithms.add, this.system, this.crafter);
+    expect((add(AlphabeticalDigits.from("!a"), AlphabeticalDigits.from("a")) as AlphabeticalDigits).toString()).to.equal("!b");
+    const carried = add(AlphabeticalDigits.from("z"), AlphabeticalDigits.from("a")) as AlphabeticalDigits;
+    expect(carried.upperBound, '"upperBound"').to.equal(1);
+    expect(carried.toString(), '"number"').to.equal("a!");
+  }
+  //#endregion
+
+  //#region `divide` Tests
+  @test("Should divide a number rounding down", "divide")
+  divide_number_ba_by_two() {
+    // "ba" is 2 * 27 + 1 = 55, 55 / 2 = 27 ("a!")
+    const divide = inject(algorithms.divide, this.system, this.crafter);
+    expect((divide(AlphabeticalDigits.from("ba"), 2) as AlphabeticalDigits).toString()).to.equal("a!");
+  }
+
+  @test("Should divide without leading zeroes", "divide")
+  divide_number_az_by_three() {
+    // "az" is 27 + 26 = 53, 53 / 3 = 17 ("q")
+    const divide = inject(algorithms.divide, this.system, this.crafter);
+    const result = divide(AlphabeticalDigits.from("az"), 3) as AlphabeticalDigits;
+    expect(result.upperBound, '"upperBound"').to.equal(0);
+    expect(result.toString(), '"number"').to.equal("q");
+  }
+  //#endregion
 }
 
 export default AlgorithmsTest;

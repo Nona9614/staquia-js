@@ -434,6 +434,23 @@ class NumberTest extends Spec {
     expect(result, '"plkg" ~ "plkga"').to.equal("less");
   }
   //#endregion
+
+  @test("Should remove the least significant digits", "shrink")
+  shrink(): void {
+    const sut = JsonDigit.from({ 0: 1, 1: 2, 2: 3, 3: 4 });
+    sut.shrink(2);
+    expect(sut.lowerBound).to.equal(0);
+    expect(sut.upperBound).to.equal(1);
+    expect(sut.toJson()).to.eql({ 0: 3, 1: 4 });
+  }
+
+  @test("Should keep one digit when shrinking every digit", "shrink")
+  shrink_all(): void {
+    const sut = JsonDigit.from({ 0: 1, 1: 2 });
+    sut.shrink(5);
+    expect(sut.upperBound).to.equal(0);
+    expect(sut.get(0)).to.equal(0);
+  }
 }
 
 export default NumberTest;

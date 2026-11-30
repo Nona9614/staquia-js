@@ -48,7 +48,7 @@ export default class OverflowError extends Error {
    */
   static create(system: INumberSystem, position: IPosition) {
     const string = position.toString();
-    const length = position.n.upperBound + position.z.upperBound + 2;
+    const length = position.n.length + position.z.length;
     const lmax = system.lmax;
     const message = `The position "${string}" caused an overflow as its length '${length}' is bigger than the allowed system length '${lmax}'.`;
     return new OverflowError(message, position);

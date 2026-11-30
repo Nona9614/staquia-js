@@ -2,7 +2,7 @@
 import assert from "node:assert";
 // Structures
 import Staquia from "../../../src/entities/staquia.js";
-import Noise from "../../../src/unions/noise.js";
+import { noiseSeed } from "../../../src/aggregates/noise/random.js";
 import Spec from "../../structures/test-spec.js";
 import LexicalList from "../../../src/lists/lexical-list.js";
 // Errors
@@ -26,9 +26,8 @@ const assert_ok = <T>(result: Result<T, unknown>): T => {
   return result.value;
 };
 
-/** A seeded generator (mulberry32), the same one the Rust tests use. */
-const seeded = (seed: number) => () => {
-  seed |= 0;
+/** A seeded generator for the operations of a test (mulberry32), not for the noise. */
+const operations = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -53,7 +52,7 @@ export default class NoiseTests extends Spec {
 
   @test("Should create the same positions as before without noise.", "noise")
   noise_off() {
-    const system = Staquia.alphabet();
+    const system = Staquia.alphabet({ noise: "off" });
     assert.equal(system.noise, "off");
     const start = assert_ok(system.start());
     assert.equal(start.toString(), "mmmmm!");
@@ -63,28 +62,95 @@ export default class NoiseTests extends Spec {
 
   @test("Should end the stacked positions with the random digits.", "noise")
   noise_stack() {
-    const low = Staquia.alphabet({ noise: Noise.Low, random: () => 0.5 });
+    // SplitMix64 from the seed 0 draws 0.8833…, 0.4315… and 0.0264…: the last random digit is 1 + floor(x × 26)
+    noiseSeed(0);
+    const low = Staquia.alphabet({ noise: "low" });
     assert.equal(low.noise, "low");
     const start = assert_ok(low.start());
-    assert.equal(start.toString(), "mmmmmn");
-    assert.equal(assert_ok(low.next(start)).toString(), "mmmmnn");
-    assert.equal(assert_ok(low.previous(start)).toString(), "mmmmln");
+    assert.equal(start.toString(), "mmmmmw");
+    assert.equal(assert_ok(low.next(start)).toString(), "mmmmnl");
+    assert.equal(assert_ok(low.previous(start)).toString(), "mmmmla");
 
-    const high = Staquia.alphabet({ noise: "high", random: () => 0.5 });
-    assert.equal(assert_ok(high.start()).toString(), "mmmmmmn"); // 13 ("m") of 27, then 1 + 13 ("n") of the 26 non zero digits
+    // The first random digit is floor(x × 27) and can be the zero, only the last one can't
+    noiseSeed(0);
+    assert.equal(assert_ok(Staquia.alphabet({ noise: "high" }).start()).toString(), "mmmmmwl");
+  }
+
+  @test("Should repeat the same positions with the same seed.", "noise")
+  noise_seed_repeats() {
+    const positions = () => {
+      const system = Staquia.alphabet({ noise: "high" });
+      const start = assert_ok(system.start());
+      return [start, assert_ok(system.next(start)), assert_ok(system.core(start, system.next(start)))].map((p) => p.toString());
+    };
+    noiseSeed(42);
+    const first = positions();
+    noiseSeed(42n);
+    assert.deepEqual(positions(), first);
+    // A new seed from the platform
+    noiseSeed();
+    assert.notDeepEqual(positions(), first);
+  }
+
+  @test("Should only add the random digits to Z: N is the exact one.", "noise")
+  noise_keeps_n() {
+    const exact = Staquia.alphabet({ noise: "off" });
+    noiseSeed(12);
+    const noisy = Staquia.alphabet({ noise: "high" });
+    let reference = assert_ok(exact.start());
+    for (let k = 0; k < 20; k++) {
+      const position = assert_ok(noisy.next(reference));
+      const expected = assert_ok(exact.next(reference));
+      assert.equal(position.toString().slice(0, 5), expected.toString().slice(0, 5));
+      assert.equal(position.toString().length, 7);
+      reference = expected;
+    }
+  }
+
+  @test("Should switch the noise off and on again.", "noise")
+  noise_switch() {
+    noiseSeed(0);
+    const system = Staquia.alphabet({ noise: "high" });
+    system.deterministic();
+    assert.equal(assert_ok(system.start()).toString(), "mmmmm!");
+    system.noisy();
+    assert.equal(assert_ok(system.start()).toString(), "mmmmmwl");
+
+    // Without noise, `noisy` changes nothing
+    const exact = Staquia.alphabet({ noise: "off" });
+    exact.noisy();
+    assert.equal(assert_ok(exact.start()).toString(), "mmmmm!");
+  }
+
+  @test("Should keep the noise on after spacing the positions again.", "noise")
+  noise_after_rebalance() {
+    const list = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
+    for (let id = 1; id <= 3; id++) assert_ok(list.push({ id, position: "" }));
+    assert_ok(list.rebalance());
+    // N after "mmmmo!" and two random digits
+    const pushed = assert_ok(list.push({ id: 4, position: "" })).position.toString();
+    assert.equal(pushed.slice(0, 5), "mmmmp");
+    assert.equal(pushed.length, 7);
   }
 
   @test("Should never end a position with the zero.", "noise")
   noise_last_digit() {
-    const zero = Staquia.alphabet({ noise: "high", random: () => 0 });
-    assert.equal(assert_ok(zero.start()).toString(), "mmmmm!a");
-    const one = Staquia.alphabet({ noise: "high", random: () => 0.9999999999999999 });
-    assert.equal(assert_ok(one.start()).toString(), "mmmmmzz");
+    noiseSeed(5);
+    const system = Staquia.alphabet({ noise: "high" });
+    let zeroFirst = 0;
+    for (let k = 0; k < 3000; k++) {
+      const start = assert_ok(system.start()).toString();
+      assert.notEqual(start[6], "!", `"${start}" must not end with the zero.`);
+      if (start[5] === "!") zeroFirst++;
+    }
+    // The first random digit can be the zero (about 1 in 27)
+    assert.ok(zeroFirst > 0, "The first random digit was never the zero.");
   }
 
   @test("Should create the cores strictly between both positions as strings.", "noise")
   noise_core_between() {
-    const system = Staquia.alphabet({ noise: "high", random: seeded(7) });
+    noiseSeed(7);
+    const system = Staquia.alphabet({ noise: "high" });
     const pairs = [
       ["mmmmm", "mmmmn"],
       ["mmmmm", "mmmmmab"],
@@ -111,8 +177,9 @@ export default class NoiseTests extends Spec {
       { id: 3, position: "mmmmo!" },
       { id: 4, position: "mmmmp!" },
     ];
-    const clientA = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high", random: seeded(1) }));
-    const clientB = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high", random: seeded(2) }));
+    noiseSeed(1);
+    const clientA = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
+    const clientB = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
     const a = rows();
     const b = rows();
     assert_ok(clientA.set(a));
@@ -140,15 +207,16 @@ export default class NoiseTests extends Spec {
 
   @test("Should keep the order of the strings after many noisy operations.", "noise")
   noise_list_order() {
+    noiseSeed(3);
     for (const system of [
-      Staquia.alphabet({ noise: "low", random: seeded(3) }),
-      Staquia.alphabet({ noise: "high", random: seeded(4) }),
-      Staquia.default({ noise: "high", random: seeded(5) }),
-      Staquia.base36({ noise: "high", random: seeded(6) }),
-      Staquia.ascii({ noise: "high", random: seeded(8) }),
+      Staquia.alphabet({ noise: "low" }),
+      Staquia.alphabet({ noise: "high" }),
+      Staquia.default({ noise: "high" }),
+      Staquia.base36({ noise: "high" }),
+      Staquia.ascii({ noise: "high" }),
     ]) {
       const list = new LexicalList<number, Item>(system);
-      const random = seeded(9);
+      const random = operations(9);
       let counter = 1;
       for (let k = 0; k < 10; k++) assert_ok(list.push({ id: counter++, position: "" }));
       let anchor = 1;
@@ -172,7 +240,8 @@ export default class NoiseTests extends Spec {
 
   @test("Should return a collision risk when the random digits don't fit whole.", "noise")
   noise_collision_risk() {
-    const system = Staquia.create("!", "a", "z", 2, 4, 0, { noise: "high", random: seeded(11) });
+    noiseSeed(11);
+    const system = Staquia.create("!", "a", "z", 2, 4, 0, { noise: "high" });
     const low = assert_ok(system.start());
     let high: IPosition = assert_ok(system.next(low));
     const seen = new Set<number>();

@@ -85,4 +85,8 @@ export default interface IAlgorithms {
    * @returns A number containing the subtraction information.
    */
   substract(left: IDigits, right: IDigits): ISignedDigits;
+  /** `left + right` of two integers, keeping the length of the longest one. */
+  add(left: IDigits, right: IDigits): IDigits;
+  /** `number / divisor` of an integer by a positive integer, rounded down. */
+  divide(number: IDigits, divisor: number): IDigits;
 }

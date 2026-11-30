@@ -1,5 +1,5 @@
 // Entities
-import Staquia, { exact, spread, stackRoom } from "../entities/staquia.js";
+import Staquia from "../entities/staquia.js";
 // Errors
 import LexicalError from "../errors/lexical-error.js";
 // Results
@@ -76,6 +76,18 @@ export default class LexicalList<K, T extends Item<K>> {
     return this.#list.size;
   }
 
+  /**
+   * Runs `work` without noise and turns the noise of the system back on afterwards: spacing positions again (`set`,
+   * `sort`, `rebalance`, `repair`) always gives the same positions.
+   */
+  #deterministic<R>(work: () => R): R {
+    this.#system.deterministic();
+    try {
+      return work();
+    } finally {
+      this.#system.noisy();
+    }
+  }
   /**
    * Verifies that the value can be added to the list: its id can't be `null`, `undefined`
    * or an id that is already stored.
@@ -444,6 +456,12 @@ export default class LexicalList<K, T extends Item<K>> {
     list: T[],
     options?: { untrusted?: boolean },
   ): Result<[affected: LexicalItem<K, T>[], list: LexicalList<K, T>], LexicalError> {
+    return this.#deterministic(() => this.#set(list, options));
+  }
+  #set(
+    list: T[],
+    options?: { untrusted?: boolean },
+  ): Result<[affected: LexicalItem<K, T>[], list: LexicalList<K, T>], LexicalError> {
     const untrusted = options?.untrusted ?? false;
 
     // Validate the ids before touching the current content
@@ -532,7 +550,7 @@ export default class LexicalList<K, T extends Item<K>> {
    * @returns `false` if there is no room for some position.
    */
   #fill(entries: SetEntry<K, T>[]): boolean {
-    const system = this.#system[exact];
+    const system = this.#system;
 
     const bisect = (from: number, to: number, left: IPosition, right: IPosition): boolean => {
       if (from >= to) return true;
@@ -582,11 +600,11 @@ export default class LexicalList<K, T extends Item<K>> {
    * @returns The error if the system has no room for all the entries.
    */
   #respace(entries: SetEntry<K, T>[]): Err<LexicalError> | undefined {
-    let reference: IPositionResult = this.#system[exact].start();
+    let reference: IPositionResult = this.#system.start();
     for (let i = 0; i < entries.length; i++) {
       if (!reference.ok) return new Err(LexicalError.from(reference.error));
       entries[i]!.position = reference.value;
-      if (i + 1 < entries.length) reference = this.#system[exact].next(reference.value);
+      if (i + 1 < entries.length) reference = this.#system.next(reference.value);
     }
     return undefined;
   }
@@ -629,6 +647,11 @@ export default class LexicalList<K, T extends Item<K>> {
   sort(
     compareFn: (a: LexicalItem<K, T>, b: LexicalItem<K, T>) => number,
   ): Result<[LexicalItem<K, T>[], LexicalItem<K, T>[]], LexicalError> {
+    return this.#deterministic(() => this.#sort(compareFn));
+  }
+  #sort(
+    compareFn: (a: LexicalItem<K, T>, b: LexicalItem<K, T>) => number,
+  ): Result<[LexicalItem<K, T>[], LexicalItem<K, T>[]], LexicalError> {
     const affected: LexicalItem<K, T>[] = [];
 
     const _list = this.toArray();
@@ -639,9 +662,9 @@ export default class LexicalList<K, T extends Item<K>> {
     list.sort(compareFn);
 
     // All or nothing: verifies the room for every position before changing any item
-    const _start = this.#system[exact].start();
+    const _start = this.#system.start();
     if (!_start.ok) return new Err(LexicalError.from(_start.error));
-    const room = this.#system[stackRoom](list.length);
+    const room = this.#system.stackRoom(list.length);
     if (room) return new Err(LexicalError.from(room));
     let currentPosition = _start.value;
 
@@ -663,7 +686,7 @@ export default class LexicalList<K, T extends Item<K>> {
       if (!item) continue;
 
       // Can't fail: the room check verified that every `next` fits
-      const next = this.#system[exact].next(currentPosition);
+      const next = this.#system.next(currentPosition);
       if (!next.ok) return new Err(LexicalError.from(next.error));
       currentPosition = next.value;
 
@@ -749,6 +772,9 @@ export default class LexicalList<K, T extends Item<K>> {
    * is no item with `id`, or a `"position"` error if the system has no room for every item.
    */
   repair(id: K | undefined | null, reach: number = LexicalList.DEFAULT_REACH): Result<LexicalItem<K, T>[], LexicalError> {
+    return this.#deterministic(() => this.#repair(id, reach));
+  }
+  #repair(id: K | undefined | null, reach: number): Result<LexicalItem<K, T>[], LexicalError> {
     const item = this.#list.get(id!);
     if (!item) return new Err(LexicalError.notFound(id));
     let current = Number.isFinite(reach) && reach > 0 ? Math.floor(reach) : 0;
@@ -757,7 +783,8 @@ export default class LexicalList<K, T extends Item<K>> {
       const left = this.#list.get(window[0]!.previous!);
       const right = this.#list.get(window[window.length - 1]!.next!);
       if (!left && !right) {
-        const rebalanced = this.rebalance();
+        // Like `rebalance`, already without noise
+        const rebalanced = this.#sort(() => 0);
         return rebalanced.ok ? new Ok(rebalanced.value[0]) : new Err(rebalanced.error);
       }
       const positions = this.#positionsBetween(left?.position, right?.position, window.length);
@@ -789,11 +816,11 @@ export default class LexicalList<K, T extends Item<K>> {
   }
   /** `count` positions between two walls: spread between both, or stacked from the only one. */
   #positionsBetween(left: IPosition | undefined, right: IPosition | undefined, count: number): IPosition[] | undefined {
-    if (left && right) return this.#system[spread](left, right, count);
+    if (left && right) return this.#system.spread(left, right, count);
     const positions: IPosition[] = [];
     let reference = (left ?? right)!;
     for (let k = 0; k < count; k++) {
-      const position = left ? this.#system[exact].next(reference) : this.#system[exact].previous(reference);
+      const position = left ? this.#system.next(reference) : this.#system.previous(reference);
       if (!position.ok) return undefined;
       positions.push((reference = position.value));
     }

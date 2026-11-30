@@ -1,10 +1,10 @@
 // Intefaces
 import ICrafter from "./crafter.js";
 // Unions
-import Noise from "../unions/noise.js";
+import { NoiseLevel } from "../unions/noise.js";
 
 /**
- * The options of `Staquia.create`: the noise (`noise`, `random`), and the classes used to create the positions
+ * The options of `Staquia.create`: the noise (`noise`), and the classes used to create the positions
  * (`position`) and their numbers (`number`). Every one is optional: no noise, and `Position` and `Digits`.
  *
  * The class passed is never modified: each system creates its own subclass of it, so the same class
@@ -32,18 +32,13 @@ import Noise from "../unions/noise.js";
  * }
  */
 export default interface IStaquiaOptions extends Partial<ICrafter> {
-  /** How many random digits end every new position, see `Noise`. `"off"` by default. */
-  noise?: Noise;
-  /**
-   * The random source of the noise: a number from `0` (included) to `1` (excluded) on each call, like
-   * `Math.random` (the default). Replace it with a seeded generator for reproducible positions.
-   */
-  random?: () => number;
+  /** How many random digits end every new position, see `NoiseLevel`. `"off"` by default. */
+  noise?: NoiseLevel;
 }
 
 /**
  * The options of a preset (`Staquia.alphabet()`, `Staquia.urlSafe()`...): the preset sets the characters, these
- * change the lengths and the threshold, and the classes of `IStaquiaOptions`.
+ * change the lengths, the threshold, the noise (`"low"` by default) and the classes of `IStaquiaOptions`.
  *
  * @example
  * import Staquia from "staquia";
@@ -52,6 +47,8 @@ export default interface IStaquiaOptions extends Partial<ICrafter> {
  * const system = Staquia.urlSafe({ ln: 6 });
  */
 export interface IPresetOptions extends IStaquiaOptions {
+  /** How many random digits end every new position, see `NoiseLevel`. `"low"` by default in the presets. */
+  noise?: NoiseLevel;
   /** The fixed length of the `N` section (`5` by default). */
   ln?: number;
   /** The max length of the `Z` section (`15` by default). */

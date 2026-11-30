@@ -8,7 +8,7 @@ import IPosition from "../../interfaces/position.js";
 
 export default function raw(this: ICrafter & INumberSystem, position: IPosition, upperBound: number): IDigits {
   const number = create(this.number);
-  const __upperBound = position.n.upperBound + position.z.upperBound + 1;
+  const __upperBound = position.n.length + position.z.length - 1;
   const _upperBound = upperBound < __upperBound ? __upperBound : upperBound;
   number.upperBound = _upperBound;
   let offset = upperBound - __upperBound;

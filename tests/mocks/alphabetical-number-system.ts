@@ -8,6 +8,8 @@ export default class AlphabeticalSystem implements INumberSystem {
   ln = 4;
   lz = 12;
   lmax = 16;
+  lr = 0 as const;
+  lu = 12;
   base = 27;
   ϰ = 0.15;
 }

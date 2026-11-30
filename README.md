@@ -69,17 +69,17 @@ const tasks = [
   { id: 3, title: "Publish", position: "" },
 ];
 for (const task of tasks) list.push(task);
-// tasks positions: "mmmmm!", "mmmmn!", "mmmmo!"
+// tasks positions: "mmmmm", "mmmmn", "mmmmo", each with a random letter, like "mmmmmg", "mmmmnl", "mmmmod"
 
 // Moves the task 3 between the tasks 1 and 2
 const moved = list.move(3, 1, 2);
 if (moved.ok) {
-  // Only the task 3 changed: "mmmmmn", save only this row
+  // Only the task 3 changed, like "mmmmmwz": save only this row
   console.log(moved.value.position.toString());
 }
 ```
 
-The `position` field of your objects is always kept in sync, so after any operation the object itself can be saved.
+The `position` field of your objects is always kept in sync, so after any operation the object itself can be saved. The presets end every new position with a random digit (the low noise), so two users moving an item into the same place at the same time don't get the same position (see [Concurrent edits](#concurrent-edits-noise)). `Staquia.alphabet({ noise: "off" })` gives the same positions every time: `"mmmmm!"`, `"mmmmn!"`, `"mmmmo!"` and `"mmmmmn"` above.
 
 ## How positions work
 
@@ -116,7 +116,7 @@ const system = Staquia.create(
   0.15, // fϰ: from 0 to 1, how close to the maximum length the threshold is reached
 );
 
-// Or use the default system: Staquia.create("!", "°", "ұ", 5, 15, 0.15)
+// Or use the default system: Staquia.create("!", "°", "ұ", 5, 15, 0.15, { noise: "low" })
 const defaults = Staquia.default();
 ```
 
@@ -127,9 +127,9 @@ The digits are every character from `first` to `last` (in unicode order) plus th
 
 ### Presets
 
-Ready to use systems, no parameters to choose. Each one takes optional lengths: `Staquia.urlSafe({ ln: 6 })`.
+Ready to use systems, no parameters to choose. Each one takes optional lengths and noise: `Staquia.urlSafe({ ln: 6 })`. Every preset has **low noise** by default (one random digit at the end of every new position, see [Concurrent edits](#concurrent-edits-noise)); `{ noise: "off" }` gives the start positions of the table every time. `Staquia.create` and `Staquia.fromCharacters` have no noise unless it is passed.
 
-| Preset | Characters | Base | Start | Pick it when |
+| Preset | Characters | Base | Start (`noise: "off"`) | Pick it when |
 | ------ | ---------- | ---- | ----- | ------------ |
 | `Staquia.ascii()` | `!` + printable ASCII from `#` to `~` without `'`, `\` and `` ` `` | 90 | `PPPPP!` | you want plain ASCII: the most compact per byte, nothing to escape in JSON, SQL or logs |
 | `Staquia.urlSafe()` | `-`, `0`-`9`, `A`-`Z`, `_`, `a`-`z` | 64 | `VVVVV-` | positions go in URLs, file names or HTML ids |
@@ -187,7 +187,7 @@ JSON.stringify({ id: 1, position: start }); // '{"id":1,"position":"mmmmm!"}'
 | Option     | Default    | Requirements                                                                                     |
 | ---------- | ---------- | ------------------------------------------------------------------------------------------------ |
 | `position` | `Position` | A class implementing `IPosition`, extending `Position` is the simplest way.                      |
-| `number`   | `Digits`   | A class implementing `IDigits`, it stores the digits of the `N` and `Z` sections of a position.   |
+| `number`   | `Digits`   | A class implementing `IDigits`, it stores the digits of the `N` and `Z` sections of a position. Extending `Digits` is the simplest way (it already has every method and the `length` getter). |
 
 The class passed is never modified: each system creates its own subclass of it, where the string representation of its positions is defined. Because of this the `constructor` of a position is that subclass (`instanceof` works as usual), and the same class can be passed to many systems.
 
@@ -424,18 +424,18 @@ Every `LexicalError` contains a `type` field:
 
 ## Concurrent edits (noise)
 
-When two clients move an item into the same gap at the same time, both get the **same** position and the unique constraint of the database rejects one of the writes. With `noise` every new position ends with random digits, so both writes succeed:
+When two clients move an item into the same gap at the same time, without noise both get the **same** position and the unique constraint of the database rejects one of the writes. With `noise` every new position ends with random digits, so both writes succeed. The presets have `"low"` noise by default; `Staquia.create` and `Staquia.fromCharacters` have none unless it is passed:
 
 ```js
-import Staquia, { Noise } from "staquia";
+import Staquia from "staquia";
 
-const system = Staquia.default({ noise: Noise.High }); // or { noise: "high" }
+const system = Staquia.default({ noise: "high" });
 ```
 
 | Noise              | Random digits | Collision odds of two clients (default system) | Moves into one gap (default system) |
 | ------------------ | ------------- | ---------------------------------------------- | ----------------------------------- |
-| `"off"` (default)  | 0             | always the same position                       | 110 to 121                          |
-| `"low"`            | 1             | 1 in 1,026                                     | 82 to 97                            |
+| `"off"` (`create`) | 0             | always the same position                       | 110 to 121                          |
+| `"low"` (presets)  | 1             | 1 in 1,026                                     | 82 to 97                            |
 | `"high"`           | 2             | 1 in about a million                           | 75 to 88                            |
 
 - The two items keep an arbitrary but **stable** order: the strings never change, so every client and every `ORDER BY` sees the same one.
@@ -443,7 +443,8 @@ const system = Staquia.default({ noise: Noise.High }); // or { noise: "high" }
 - A collision needs the same gap, the same moment (before the clients see each other's writes) and the same random digits: with `k` clients about `k(k-1)/2 / (base^(r-1) * (base-1))`. Systems with a small base have higher odds (`alphabet` with `"high"`: 1 in 702), and the unique constraint catches the rest: that client retries.
 - The digits are taken from `lz`, so fewer moves fit into the same gap (measured above, depending on the direction of the moves). When they don't fit whole a `CollisionRiskError` is returned with the valid position (after the threshold, before the overflow): `repair` the list.
 - Only `start`, `next`, `previous` and `core` (and so `push`, `unshift` and `move`) are noisy. `rebalance`, `sort`, `set` and `repair` stay deterministic.
-- `random` replaces `Math.random`, for example with a seeded generator in tests: `Staquia.default({ noise: "high", random: seeded })`.
+- The random digits come from SplitMix64 (the same generator as the Rust library), seeded once per page, worker or process from `crypto.getRandomValues` (it also works on plain HTTP), or `Math.random` where there is no crypto API. You never need to seed it; `noiseSeed(42)` gives the same digits on every run (in both languages) for tests, and `noiseSeed()` takes a new seed. Never give every client the same seed (a constant or the clock), or they all draw the same digits.
+- `system.isCollisionRisk(position)` tells whether a stored position is too long for the random digits to fit whole after it.
 
 ## Storing positions in a database
 

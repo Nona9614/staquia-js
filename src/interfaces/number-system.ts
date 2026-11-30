@@ -1,3 +1,6 @@
+// Unions
+import Noise from "../unions/noise.js";
+
 /**
  * The configuration of a number system: its digits (characters by their unicode value) and its lengths.
  */
@@ -28,4 +31,8 @@ export default interface INumberSystem {
    * inside a `ThresholdReachedError`, an early warning before the overflow.
    */
   lϰ: number;
+  /** The random digits that end every new position (`0`, `1` or `2`, see `Noise`), taken from `lz`. */
+  lr: Noise;
+  /** The length of `Z` left for the exact digits: `lz - lr`. */
+  lu: number;
 }

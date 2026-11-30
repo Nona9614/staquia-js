@@ -22,4 +22,18 @@ export default interface IComposer {
    * @param string The string to convert.
    */
   compose(string: string): IDigits;
+  /**
+   * A position as an integer of `width` digits, rounded down: completed with zeroes when it is shorter, and without
+   * the digits after `width` when it is longer.
+   * @param position The position to read.
+   * @param width The number of digits.
+   */
+  floor(position: IPosition, width: number): IDigits;
+  /**
+   * A position as an integer of `width` digits, rounded up: its `floor`, plus one when a digit after `width` is not
+   * a zero.
+   * @param position The position to read.
+   * @param width The number of digits.
+   */
+  ceil(position: IPosition, width: number): IDigits;
 }

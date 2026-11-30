@@ -58,6 +58,14 @@ export default interface IDigits extends IOrdinal<IDigits>, IClonable<IDigits> {
    */
   extend(size: number): void;
   /**
+   * Removes the digits at the lowest keys (on the <b>right</b> of the number) and shifts the others down, the
+   * opposite of `extend`: like dividing it by `base ^ size`, rounded down.
+   * @param size How many digits to remove.
+   */
+  shrink(size: number): void;
+  /** The number of digits between both bounds, `0` for an empty number. */
+  get length(): number;
+  /**
    * Removes the most significant digit.
    */
   pop(): void;

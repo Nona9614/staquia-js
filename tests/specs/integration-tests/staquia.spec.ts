@@ -492,11 +492,35 @@ export default class StaquiaTests extends Spec {
 
   @test("Should create the positions of every preset.", "presets")
   staquia_presets_start() {
-    const starts = [Staquia.default(), Staquia.alphabet(), Staquia.ascii(), Staquia.urlSafe(), Staquia.base36()].map((system) => {
+    const off = { noise: "off" } as const;
+    const starts = [Staquia.default(off), Staquia.alphabet(off), Staquia.ascii(off), Staquia.urlSafe(off), Staquia.base36(off)].map((system) => {
       const start = system.start();
       return start.ok ? start.value.toString() : "error";
     });
     assert.deepEqual(starts, ["ʰʰʰʰʰ!", "mmmmm!", "PPPPP!", "VVVVV-", "iiiii0"]);
+  }
+
+  @test("Should give every preset low noise by default.", "presets")
+  staquia_presets_low_noise() {
+    for (const [system, n, zeroDigit] of [
+      [Staquia.default(), "ʰʰʰʰʰ", "!"],
+      [Staquia.alphabet(), "mmmmm", "!"],
+      [Staquia.ascii(), "PPPPP", "!"],
+      [Staquia.urlSafe(), "VVVVV", "-"],
+      [Staquia.base36(), "iiiii", "0"],
+    ] as const) {
+      assert.equal(system.noise, "low");
+      // `N` and one random digit, never the zero
+      for (let k = 0; k < 50; k++) {
+        const start = system.start();
+        assert.ok(start.ok);
+        assert.equal(start.value.toString().length, 6);
+        assert.equal(start.value.toString().slice(0, 5), n);
+        assert.notEqual(start.value.toString()[5], zeroDigit);
+      }
+    }
+    assert.equal(Staquia.create("!", "a", "z", 5, 15, 0.15).noise, "off", "create stays deterministic");
+    assert.equal(Staquia.alphabet({ noise: "high" }).noise, "high");
   }
 
   @test("Should keep the string order equal to the position order for every preset.", "presets")
@@ -561,7 +585,7 @@ export default class StaquiaTests extends Spec {
     assert.ok(start.ok);
     const result = Staquia.base36().next(start.value);
     assert.ok(!result.ok && result.error instanceof SystemMismatchError);
-    const longer = Staquia.urlSafe({ ln: 6 });
+    const longer = Staquia.urlSafe({ ln: 6, noise: "off" });
     const other = longer.next(start.value);
     assert.ok(!other.ok && other.error instanceof SystemMismatchError, "Another N length is another system");
     const longerStart = longer.start();

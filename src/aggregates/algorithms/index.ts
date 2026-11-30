@@ -10,8 +10,10 @@ import compactNumbers from "./compact-numbers.js";
 import half from "./half.js";
 import resolveOverflow from "./resolve-overflow.js";
 import substract from "./substract.js";
+import add from "./add.js";
+import divide from "./divide.js";
 
-export { clean, after, before, between, diverge, compactNumbers, half, resolveOverflow, substract };
-const algorithms: IAlgorithms = { clean, after, before, between, diverge, compactNumbers, half, resolveOverflow, substract };
+export { clean, after, before, between, diverge, compactNumbers, half, resolveOverflow, substract, add, divide };
+const algorithms: IAlgorithms = { clean, after, before, between, diverge, compactNumbers, half, resolveOverflow, substract, add, divide };
 
 export default algorithms;

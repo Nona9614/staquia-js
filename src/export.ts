@@ -37,7 +37,7 @@ import type { Item } from "./lists/lexical-item.js";
 import IStaquiaOptions, { IPresetOptions } from "./interfaces/options.js";
 import Ordering from "./unions/ordering.js";
 import HalfMode from "./unions/half-mode.js";
-import Noise from "./unions/noise.js";
+import type { NoiseLevel } from "./unions/noise.js";
 
 export {
   IAlgorithms,
@@ -63,10 +63,12 @@ export {
   IPresetOptions,
   Ordering,
   HalfMode,
+  NoiseLevel,
 };
 
 // Named exports
-export { Digits, Position, LexicalList, LexicalItem, LexicalError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Noise, Ok, Err };
+export { noiseSeed } from "./aggregates/noise/random.js";
+export { Digits, Position, LexicalList, LexicalItem, LexicalError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Ok, Err };
 
 // Exports staquia as default
 export default Staquia;

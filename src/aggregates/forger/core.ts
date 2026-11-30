@@ -49,8 +49,8 @@ export default function core(
   const substraction = this.substract(_previous.n, _next.n);
   if (substraction.upperBound === 0 && substraction.get(0) < 2) {
     // Gets the position as numbers
-    let _previousUpperBound = _previous.n.upperBound + _previous.z.upperBound + 1;
-    let _nextUpperBound = _next.n.upperBound + _next.z.upperBound + 1;
+    let _previousUpperBound = _previous.n.length + _previous.z.length - 1;
+    let _nextUpperBound = _next.n.length + _next.z.length - 1;
     // Gets the values using diverge
     let __previous = this.raw(_previous, _previousUpperBound);
     let __next = this.raw(_next, _nextUpperBound);

@@ -11,7 +11,7 @@ import ICrafter from "../../interfaces/crafter.js";
 import IComposer from "../../interfaces/composer.js";
 
 export default function _from(this: INumberSystem & IComposer & ICrafter, number: IDigits): IPositionResult {
-  let length = number.upperBound - number.lowerBound + 1;
+  let length = number.length;
   let ln = this.ln;
   let lz = this.lz;
 
