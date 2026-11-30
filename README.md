@@ -116,7 +116,7 @@ const system = Staquia.create(
   0.15, // fϰ: from 0 to 1, how close to the maximum length the threshold is reached
 );
 
-// Or use the default system: Staquia.create("!", "°", "ұ", 5, 15, 0.15, { noise: "low" })
+// Or use the default system: Staquia.create("!", "°", "ұ", 5, 20, 0.15, { noise: "low" })
 const defaults = Staquia.default();
 ```
 
@@ -434,17 +434,25 @@ const system = Staquia.default({ noise: "high" });
 
 | Noise              | Random digits | Collision odds of two clients (default system) | Moves into one gap (default system) |
 | ------------------ | ------------- | ---------------------------------------------- | ----------------------------------- |
-| `"off"` (`create`) | 0             | always the same position                       | 110 to 121                          |
-| `"low"` (presets)  | 1             | 1 in 1,026                                     | 82 to 97                            |
-| `"high"`           | 2             | 1 in about a million                           | 75 to 88                            |
+| `"off"` (`create`) | 0             | always the same position                       | 160 to 176                          |
+| `"low"` (presets)  | 1             | 1 in 1,026                                     | about 100 to 158                    |
+| `"high"`           | 2             | 1 in about a million                           | about 98 to 150                     |
 
 - The two items keep an arbitrary but **stable** order: the strings never change, so every client and every `ORDER BY` sees the same one.
 - Positions still sort as **plain strings** (`COLLATE "C"`): the random digits never make a position pass its neighbor, and a position never ends with the zero.
 - A collision needs the same gap, the same moment (before the clients see each other's writes) and the same random digits: with `k` clients about `k(k-1)/2 / (base^(r-1) * (base-1))`. Systems with a small base have higher odds (`alphabet` with `"high"`: 1 in 702), and the unique constraint catches the rest: that client retries.
 - The digits are taken from `lz`, so fewer moves fit into the same gap (measured above, depending on the direction of the moves). When they don't fit whole a `CollisionRiskError` is returned with the valid position (after the threshold, before the overflow): `repair` the list.
 - Only `start`, `next`, `previous` and `core` (and so `push`, `unshift` and `move`) are noisy. `rebalance`, `sort`, `set` and `repair` stay deterministic.
-- The random digits come from SplitMix64 (the same generator as the Rust library), seeded once per page, worker or process from `crypto.getRandomValues` (it also works on plain HTTP), or `Math.random` where there is no crypto API. You never need to seed it; `noiseSeed(42)` gives the same digits on every run (in both languages) for tests, and `noiseSeed()` takes a new seed. Never give every client the same seed (a constant or the clock), or they all draw the same digits.
 - `system.isCollisionRisk(position)` tells whether a stored position is too long for the random digits to fit whole after it.
+
+### The randomizer
+
+The random digits come from **SplitMix64**, built into the library (no option to replace it, no dependency), the same generator as the Rust library:
+
+- **Enough for the noise, not for secrets.** It is not a cryptographic generator and doesn't need to be: positions are not secrets, the noise only has to make two clients draw different digits. SplitMix64 has 64 bits of state, passes the BigCrush statistical tests and needs a few integer operations per digit.
+- **Seeded once per page, worker or process** from `crypto.getRandomValues`, which also works on plain HTTP (it is not limited to secure contexts like `crypto.subtle`), or from `Math.random` where there is no crypto API. You never need to seed it.
+- **The same in both languages:** `noiseSeed(42)` gives the same digits on every run, and the same positions in JavaScript and Rust, for tests. `noiseSeed()` takes a new seed from the platform.
+- Never give every client the same seed (a constant or the clock), or they all draw the same digits and collide again.
 
 ## Storing positions in a database
 

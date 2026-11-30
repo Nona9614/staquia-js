@@ -54,7 +54,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
 
   /**
    * Creates the default number system, ready for production: the zero `!`, the digits from
-   * `\u00B0` (°) to `\u04B1` (ұ), a base `1027` system, with `ln = 5`, `lz = 15`, `fϰ = 0.15` and low noise.
+   * `\u00B0` (°) to `\u04B1` (ұ), a base `1027` system, with `ln = 5`, `lz = 20`, `fϰ = 0.15` and low noise.
    *
    * Every preset has low noise by default (one random digit at the end of every new position, see `NoiseLevel`), so
    * two clients moving into the same gap at the same time rarely get the same position. Pass `{ noise: "off" }` for
@@ -65,7 +65,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    *
    * const system = Staquia.default();
    * // The same as
-   * const same = Staquia.create("!", "\u00B0", "\u04B1", 5, 15, 0.15, { noise: "low" });
+   * const same = Staquia.create("!", "\u00B0", "\u04B1", 5, 20, 0.15, { noise: "low" });
    *
    * const start = system.start();
    * if (start.ok) console.log(start.value.toString()); // "ʰʰʰʰʰ" and a random digit
@@ -81,7 +81,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * [documentation](https://nona9614.github.io/staquia-js/#view=setup&lang=javascript).
    */
   static default(options?: IPresetOptions) {
-    return Staquia.create("!", "\u00B0", "\u04B1", options?.ln ?? 5, options?.lz ?? 15, options?.fϰ ?? 0.15, Staquia.#preset(options));
+    return Staquia.create("!", "\u00B0", "\u04B1", options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
   }
 
   /**
@@ -97,7 +97,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * if (start.ok) console.log(start.value.toString()); // "mmmmm" and a random letter, like "mmmmmq"
    */
   static alphabet(options?: IPresetOptions) {
-    return Staquia.create("!", "a", "z", options?.ln ?? 5, options?.lz ?? 15, options?.fϰ ?? 0.15, Staquia.#preset(options));
+    return Staquia.create("!", "a", "z", options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
   }
 
   /**
@@ -113,7 +113,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * if (start.ok) console.log(start.value.toString()); // "PPPPP" and a random character
    */
   static ascii(options?: IPresetOptions) {
-    return Staquia.fromCharacters(ASCII, options?.ln ?? 5, options?.lz ?? 15, options?.fϰ ?? 0.15, Staquia.#preset(options));
+    return Staquia.fromCharacters(ASCII, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
   }
 
   /**
@@ -132,7 +132,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * if (start.ok) console.log(start.value.toString()); // "VVVVV" and a random character
    */
   static urlSafe(options?: IPresetOptions) {
-    return Staquia.fromCharacters(URL_SAFE, options?.ln ?? 5, options?.lz ?? 15, options?.fϰ ?? 0.15, Staquia.#preset(options));
+    return Staquia.fromCharacters(URL_SAFE, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
   }
 
   /**
@@ -148,7 +148,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * if (start.ok) console.log(start.value.toString()); // "iiiii" and a random character
    */
   static base36(options?: IPresetOptions) {
-    return Staquia.fromCharacters(BASE36, options?.ln ?? 5, options?.lz ?? 15, options?.fϰ ?? 0.15, Staquia.#preset(options));
+    return Staquia.fromCharacters(BASE36, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
   }
 
   /** The options of a preset: low noise unless they say otherwise. */

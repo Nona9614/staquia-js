@@ -523,6 +523,19 @@ export default class StaquiaTests extends Spec {
     assert.equal(Staquia.alphabet({ noise: "high" }).noise, "high");
   }
 
+  @test("Should give every preset ln = 5 and lz = 20, so positions are up to 25 characters.", "presets")
+  staquia_presets_lengths() {
+    for (const system of [Staquia.default(), Staquia.alphabet(), Staquia.ascii(), Staquia.urlSafe(), Staquia.base36()]) {
+      const first = assert_ok(system.start()).toString()[0]!;
+      // 25 characters reach the threshold (lϰ = ceil(0.85 × 25) = 22) but fit, 26 overflow
+      const longest = system.forge(first.repeat(25));
+      assert.ok(!longest.ok && longest.error instanceof ThresholdReachedError, "25 characters fit");
+      const overflow = system.forge(first.repeat(26));
+      assert.ok(!overflow.ok && overflow.error instanceof OverflowError, "26 characters overflow");
+      assert.ok(system.forge(first.repeat(21)).ok, "21 characters are below the threshold");
+    }
+  }
+
   @test("Should keep the string order equal to the position order for every preset.", "presets")
   staquia_presets_string_order() {
     for (const [name, system] of [
