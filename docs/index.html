@@ -3059,7 +3059,10 @@ var e=[`get-started`,`introduction`,`why-staquia`,`comparison`,`strings`,`number
 <span class="bracket-0">}</span>;
 
 <span class="type">Sortable</span>.<span class="function">create</span><span class="bracket-0">(</span><span class="constant">element</span>, <span class="bracket-1">{</span>
-  <span class="function">onEnd</span><span class="bracket-2">(</span><span class="bracket-0">{</span> <span class="constant">item</span> <span class="bracket-0">}</span><span class="bracket-2">)</span> <span class="bracket-2">{</span>
+  <span class="function">onEnd</span><span class="bracket-2">(</span><span class="bracket-0">{</span> <span class="constant">item</span>, <span class="variable">oldIndex</span>, <span class="variable">newIndex</span> <span class="bracket-0">}</span><span class="bracket-2">)</span> <span class="bracket-2">{</span>
+    <span class="comment">// Dropped where it was: nothing moved, nothing to save</span>
+    <span class="control">if</span> <span class="bracket-0">(</span><span class="variable">oldIndex</span> === <span class="variable">newIndex</span><span class="bracket-0">)</span> <span class="control">return</span>;
+
     <span class="keyword">const</span> <span class="constant">before</span> = <span class="constant">item</span>.<span class="property">previousElementSibling</span>;
     <span class="keyword">const</span> <span class="constant">after</span> = <span class="constant">item</span>.<span class="property">nextElementSibling</span>;
 
