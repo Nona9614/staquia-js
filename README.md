@@ -84,7 +84,7 @@ The `position` field of your objects is always kept in sync, so after any operat
 
 ### Try it in the browser
 
-Three small examples run in StackBlitz, nothing to install (they use the latest `staquia` from npm, sources in [`examples/`](examples/)):
+Three small examples run in StackBlitz, nothing to install (they use the latest `staquia` from npm, sources in [`examples/`](https://github.com/Nona9614/staquia-js/tree/master/examples)):
 
 - [Positions in five minutes](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/basics?file=src%2Fmain.ts): positions as plain strings, at either end and between two rows.
 - [Drag and drop](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/drag-and-drop?file=src%2Fmain.ts): a SortableJS list that saves one row per move.

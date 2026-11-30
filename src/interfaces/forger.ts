@@ -64,6 +64,10 @@ export default interface IForger {
    * Creates the recommended first position of a list: the middle digit repeated in the whole `N` section,
    * so there is the same room to stack items before and after it.
    *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `NoiseLevel`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   *
    * @example
    * import Staquia from "staquia";
    *
@@ -82,6 +86,10 @@ export default interface IForger {
    * The room left in the `N` section is used first. When the positions are adjacent, the `Z` section
    * takes the middle value, making the position one digit longer. Moving items again and again into
    * the same gap makes positions grow until the threshold (`ThresholdReachedError`) and the overflow (`OverflowError`).
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `NoiseLevel`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
    *
    * @param previous The position that must be before the new one (or a result with it).
    * @param next The position that must be after the new one (or a result with it).
@@ -111,6 +119,10 @@ export default interface IForger {
    * It adds `1` to the `N` section, so the position never gets longer. When `N` is already its
    * last value (every digit is `last`) it fails with an `OverflowError`.
    *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `NoiseLevel`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
+   *
    * @param reference The position to start from (or a result with it).
    *
    * @example
@@ -137,6 +149,10 @@ export default interface IForger {
    *
    * It subtracts `1` from the `N` section, so the position never gets longer. When `N` is already
    * its first value (every digit is `zero`) it fails with an `OverflowError`.
+   *
+   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
+   * position in the same place at the same time get different strings (see `NoiseLevel`). When they don't fit whole a
+   * `CollisionRiskError` is returned, with the valid position.
    *
    * @param reference The position to start from (or a result with it).
    *

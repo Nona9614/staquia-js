@@ -16,6 +16,13 @@ import IOverflowVerifier from "./interfaces/overflow-verifier.js";
 import IPosition from "./interfaces/position.js";
 import IUnicodes from "./interfaces/unicodes.js";
 import IStaquiaOptions, { IPresetOptions } from "./interfaces/options.js";
+import IConfigurableNoise from "./interfaces/configurable-noise.js";
+import ISpacer from "./interfaces/spacer.js";
+import IListReader from "./interfaces/list-reader.js";
+import IListEditor from "./interfaces/list-editor.js";
+import IListSpacer from "./interfaces/list-spacer.js";
+import type INoisySystem from "./aggregates/noise/system.js";
+import INoiser from "./interfaces/noiser.js";
 
 export {
   IAlgorithms,
@@ -35,13 +42,22 @@ export {
   IPositionResult,
   IStaquiaOptions,
   IPresetOptions,
+  IConfigurableNoise,
+  ISpacer,
+  IListReader,
+  IListEditor,
+  IListSpacer,
+  INoisySystem,
+  INoiser,
 };
 
 // Unions
 import Ordering from "./unions/ordering.js";
 import HalfMode from "./unions/half-mode.js";
+import type Noise from "./unions/noise.js";
+import type { NoiseLevel } from "./unions/noise.js";
 
-export { Ordering, HalfMode };
+export { Ordering, HalfMode, Noise, NoiseLevel };
 
 // Errors
 import OverflowError from "./errors/overflow-error.js";

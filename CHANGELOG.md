@@ -3,13 +3,18 @@
 Select a Staquia version below to view the changelog history:
 
 - [Unreleased](#unreleased)
-- [Staquia 0.6.0](#V0.6.0) **Current**
+- [Staquia 0.7.0](#V0.7.0) **Current**
+- [Staquia 0.6.0](#V0.6.0)
 - [Staquia 0.5.1](#V0.5.1)
 - [Staquia 0.5.0](#V0.5.0)
 - [Staquia 0.4.0](#V0.4.0) **Unstable, do not use**
 - [Staquia 0.3.4](#V0.3.4)
 
 ## Unreleased
+
+## V0.7.0
+
+Noise for concurrent edits, partial repairs, `lz = 20` and runnable examples. The same positions as the Rust library 0.3.0.
 
 - **Examples:** `examples/` has three small projects that open in StackBlitz (positions as strings, drag and drop saving one row per move, a full gap and its repair), linked from the README and the documentation site.
 - Internal: `LexicalList` keeps its state in one private `LinkedItems` entity and its operations are aggregates (`aggregates/list/`), like `NumberSystem`; its documentation lives in the `IListReader`, `IListEditor` and `IListSpacer` interfaces it implements. Same API, same positions (the cross-language fixtures are byte-identical) and the same speed (`move` measured at about 40 µs on a 10,000-item list before and after).

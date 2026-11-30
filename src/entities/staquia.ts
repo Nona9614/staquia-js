@@ -139,10 +139,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
 
   /**
    * {@inheritDoc IForger.start}
-   *
-   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
-   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
-   * `CollisionRiskError` is returned, with the valid position.
+
    */
   start(): IPositionResult {
     return this.#system.start();
@@ -150,10 +147,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
 
   /**
    * {@inheritDoc IForger.core}
-   *
-   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
-   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
-   * `CollisionRiskError` is returned, with the valid position.
+
    */
   core(previous: IPosition | IPositionResult, next: IPosition | IPositionResult): IPositionResult {
     return this.#system.core(previous, next);
@@ -161,10 +155,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
 
   /**
    * {@inheritDoc IForger.next}
-   *
-   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
-   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
-   * `CollisionRiskError` is returned, with the valid position.
+
    */
   next(reference: IPosition | IPositionResult): IPositionResult {
     return this.#system.next(reference);
@@ -172,10 +163,7 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
 
   /**
    * {@inheritDoc IForger.previous}
-   *
-   * With a `noise` other than `"off"` the position ends with that many random digits, so two clients creating a
-   * position in the same place at the same time get different strings (see `Noise`). When they don't fit whole a
-   * `CollisionRiskError` is returned, with the valid position.
+
    */
   previous(reference: IPosition | IPositionResult): IPositionResult {
     return this.#system.previous(reference);
