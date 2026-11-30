@@ -17,15 +17,7 @@ import { IPositionError } from "../errors/position-error.js";
 import { NoiseLevel } from "../unions/noise.js";
 // Aggregates
 import { noiseLevel } from "../aggregates/noise/levels.js";
-
-
-/** The characters of `Staquia.ascii()`: `!` as the zero and printable ASCII from `#` to `~` without `'`, `\` and `` ` ``. */
-const ASCII = "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~";
-/** The characters of `Staquia.urlSafe()`: the URL safe base64 characters sorted by their code, `-` as the zero. */
-const URL_SAFE = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
-/** The characters of `Staquia.base36()`: `0` as the zero, the digits and the lowercase letters. */
-const BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz";
-
+import { alphabet, ascii, base36, defaultSystem, urlSafe } from "../aggregates/presets/index.js";
 
 /**
  * A lexicographic number system that creates **positions**: short strings that keep the order of a list.
@@ -52,109 +44,21 @@ const BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 export default class Staquia implements IForger, IOverflowVerifier, IConfigurableNoise, ISpacer {
   #system!: IComplexSystem;
 
-  /**
-   * Creates the default number system, ready for production: the zero `!`, the digits from
-   * `\u00B0` (°) to `\u04B1` (ұ), a base `1027` system, with `ln = 5`, `lz = 20`, `fϰ = 0.15` and low noise.
-   *
-   * Every preset has low noise by default (one random digit at the end of every new position, see `NoiseLevel`), so
-   * two clients moving into the same gap at the same time rarely get the same position. Pass `{ noise: "off" }` for
-   * the same positions every time, or `{ noise: "high" }`.
-   *
-   * @example
-   * import Staquia from "staquia";
-   *
-   * const system = Staquia.default();
-   * // The same as
-   * const same = Staquia.create("!", "\u00B0", "\u04B1", 5, 20, 0.15, { noise: "low" });
-   *
-   * const start = system.start();
-   * if (start.ok) console.log(start.value.toString()); // "ʰʰʰʰʰ" and a random digit
-   *
-   * // Without noise
-   * const exact = Staquia.default({ noise: "off" }).start();
-   * if (exact.ok) console.log(exact.value.toString()); // "ʰʰʰʰʰ!"
-   *
-   * @returns The default `Staquia` system.
-   *
-   * @remarks
-   * Try other settings for your project in the Setup App of the
-   * [documentation](https://nona9614.github.io/staquia-js/#view=setup&lang=javascript).
-   */
-  static default(options?: IPresetOptions) {
-    return Staquia.create("!", "\u00B0", "\u04B1", options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
-  }
+  /** The default system, ready for production: base `1027` with low noise. See `defaultSystem` for the details. */
+  static default = defaultSystem;
 
-  /**
-   * The alphabet: `!` as the zero and the lowercase letters from `a` to `z` (base `27`). Readable positions, safe
-   * in URLs, the system of every example of the documentation.
-   *
-   * @param options Changes the lengths, the threshold or the classes, see `IPresetOptions`.
-   *
-   * @example
-   * import Staquia from "staquia";
-   *
-   * const start = Staquia.alphabet().start();
-   * if (start.ok) console.log(start.value.toString()); // "mmmmm" and a random letter, like "mmmmmq"
-   */
-  static alphabet(options?: IPresetOptions) {
-    return Staquia.create("!", "a", "z", options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
-  }
+  /** The alphabet: `!` as the zero and the lowercase letters from `a` to `z` (base `27`). Readable positions, safe See `alphabet` for the details. */
+  static alphabet = alphabet;
 
-  /**
-   * Plain ASCII: `!` as the zero and every printable character from `#` to `~` except `'`, `\` and `` ` `` (base
-   * `90`). The most compact choice per byte, and nothing to escape in JSON, SQL literals or logs.
-   *
-   * @param options Changes the lengths, the threshold or the classes, see `IPresetOptions`.
-   *
-   * @example
-   * import Staquia from "staquia";
-   *
-   * const start = Staquia.ascii().start();
-   * if (start.ok) console.log(start.value.toString()); // "PPPPP" and a random character
-   */
-  static ascii(options?: IPresetOptions) {
-    return Staquia.fromCharacters(ASCII, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
-  }
+  /** Plain ASCII: `!` as the zero and every printable character from `#` to `~` except `'`, `\` and `` ` `` (base See `ascii` for the details. */
+  static ascii = ascii;
 
-  /**
-   * URL safe: the characters of URL safe base64 (`-`, `0`-`9`, `A`-`Z`, `_`, `a`-`z`) sorted by their code, `-` as
-   * the zero (base `64`). Positions go in URLs, file names and HTML ids without any encoding.
-   *
-   * The characters are not in the base64 order: positions are sort keys, not encoded data, so they keep the order
-   * a database compares them in.
-   *
-   * @param options Changes the lengths, the threshold or the classes, see `IPresetOptions`.
-   *
-   * @example
-   * import Staquia from "staquia";
-   *
-   * const start = Staquia.urlSafe().start();
-   * if (start.ok) console.log(start.value.toString()); // "VVVVV" and a random character
-   */
-  static urlSafe(options?: IPresetOptions) {
-    return Staquia.fromCharacters(URL_SAFE, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
-  }
+  /** URL safe: the characters of URL safe base64 (`-`, `0`-`9`, `A`-`Z`, `_`, `a`-`z`) sorted by their code, `-` as See `urlSafe` for the details. */
+  static urlSafe = urlSafe;
 
-  /**
-   * Base 36: `0` as the zero, the digits `1`-`9` and the lowercase letters (base `36`). Safe with case insensitive
-   * collations (the MySQL default) and where keys must be alphanumeric.
-   *
-   * @param options Changes the lengths, the threshold or the classes, see `IPresetOptions`.
-   *
-   * @example
-   * import Staquia from "staquia";
-   *
-   * const start = Staquia.base36().start();
-   * if (start.ok) console.log(start.value.toString()); // "iiiii" and a random character
-   */
-  static base36(options?: IPresetOptions) {
-    return Staquia.fromCharacters(BASE36, options?.ln ?? 5, options?.lz ?? 20, options?.fϰ ?? 0.15, Staquia.#preset(options));
-  }
+  /** Base 36: `0` as the zero, the digits `1`-`9` and the lowercase letters (base `36`). Safe with case insensitive See `base36` for the details. */
+  static base36 = base36;
 
-  /** The options of a preset: low noise unless they say otherwise. */
-  static #preset(options?: IPresetOptions): IPresetOptions {
-    return { ...options, noise: options?.noise ?? "low" };
-  }
 
   #useSystem(system: IComplexSystem) {
     this.#system = system;

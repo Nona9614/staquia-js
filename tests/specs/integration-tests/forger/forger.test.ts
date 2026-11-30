@@ -1,57 +1,34 @@
 // Node JS
 import assert from "node:assert";
 // Structures
-import Spec from "../../structures/test-spec.js";
+import Spec from "../../../structures/test-spec.js";
 // Errors
-import OverflowError from "../../../src/errors/overflow-error.js";
-import ThresholdReachedError from "../../../src/errors/threshold-reached-error.js";
+import OverflowError from "../../../../src/errors/overflow-error.js";
+import ThresholdReachedError from "../../../../src/errors/threshold-reached-error.js";
 // Methods
-import forger from "../../../src/aggregates/forger/index.js";
-import getStringBuilder from "../../../src/aggregates/composer/get-string-builder.js";
+import forger from "../../../../src/aggregates/forger/index.js";
+import getStringBuilder from "../../../../src/aggregates/composer/get-string-builder.js";
 // Decorators
-import test from "../../decorators/test.decorator.js";
+import test from "../../../decorators/test.decorator.js";
 // Mocks
-import inject from "../../inject.js";
-import AlphabeticalSystem from "../../mocks/alphabetical-number-system.js";
-import AlphabeticalDigits from "../../mocks/alphabetical-digits.js";
-import AlphabeticalLexicon from "../../mocks/alphabetical-lexicon.js";
+import inject from "../../../inject.js";
+import AlphabeticalSystem from "../../../mocks/alphabetical-number-system.js";
+import AlphabeticalDigits from "../../../mocks/alphabetical-digits.js";
+import AlphabeticalLexicon from "../../../mocks/alphabetical-lexicon.js";
 // Types
-import type { IPositionResult } from "../../../src/results/position-result.js";
+import type { IPositionResult } from "../../../../src/results/position-result.js";
 // Interfaces
-import INumberSystem from "../../../src/interfaces/number-system.js";
-import ILexicon from "../../../src/interfaces/lexicon.js";
-import ICrafter from "../../../src/interfaces/crafter.js";
+import INumberSystem from "../../../../src/interfaces/number-system.js";
+import ILexicon from "../../../../src/interfaces/lexicon.js";
+import ICrafter from "../../../../src/interfaces/crafter.js";
 // Implementations
-import Position, { derive } from "../../../src/entities/position.js";
-import composer from "../../../src/aggregates/composer/index.js";
-import setup from "../../decorators/setup.decorator.js";
-import IUnicodes from "../../../src/interfaces/unicodes.js";
-import IPosition from "../../../src/interfaces/position.js";
-import { Err } from "../../../src/result.js";
+import Position, { derive } from "../../../../src/entities/position.js";
+import composer from "../../../../src/aggregates/composer/index.js";
+import setup from "../../../decorators/setup.decorator.js";
+import IUnicodes from "../../../../src/interfaces/unicodes.js";
+import IPosition from "../../../../src/interfaces/position.js";
 
-const assert_result = (result: IPositionResult): IPosition => {
-  if (!result.ok) {
-    assert.ok(result.error, "The operation failed but the error object is empty.");
-    throw result.error;
-  }
-  return result.value;
-};
-
-const assert_error = (result: IPositionResult, expected: string, instanceOf: { new (...args: any[]): Error }): IPosition => {
-  if (result.ok) throw Error("The position did not return a failure in the result.");
-  assert.ok(result.error, "The position returned a failure with an empty error.");
-  const err = Object.getPrototypeOf(result).constructor;
-  assert.equal(err, Err, `The method throws an error of type '${err?.name}' but a type of 'Err' was expected.`);
-  const type = Object.getPrototypeOf(result.error).constructor;
-  assert.equal(
-    type,
-    instanceOf,
-    `The position throws an error of type '${type.constructor?.name}' but an error of type '${instanceOf.name}' was expected.`,
-  );
-  assert.equal(result.error!.message, expected);
-
-  return (result.error as { position: IPosition }).position;
-};
+import { assert_error, assert_result } from "./helpers.js";
 
 export default class ForgerTest extends Spec {
   private system: INumberSystem = new AlphabeticalSystem();
