@@ -6,6 +6,7 @@
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![types](https://img.shields.io/badge/types-included-blue.svg)
 [![license](https://img.shields.io/npm/l/staquia.svg)](LICENCE)
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/basics?file=src%2Fmain.ts)
 
 Staquia is a configurable, zero dependency, lexicographic **position** algorithm. It solves the reinsertion and sorting problem of long lists: every item stores a short `string` position, and sorting those strings gives the order of the list.
 
@@ -14,7 +15,7 @@ When an item is moved, only **its own** position changes, the surrounding items 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia-js/#view=get-started&lang=javascript).
 
 - [Installation](#installation)
-- [Quick start](#quick-start)
+- [Quick start](#quick-start) (and [examples to try in the browser](#try-it-in-the-browser))
 - [How positions work](#how-positions-work)
 - [Creating a system](#creating-a-system) (and [presets](#presets))
 - [Positions](#positions)
@@ -80,6 +81,14 @@ if (moved.ok) {
 ```
 
 The `position` field of your objects is always kept in sync, so after any operation the object itself can be saved. The presets end every new position with a random digit (the low noise), so two users moving an item into the same place at the same time don't get the same position (see [Concurrent edits](#concurrent-edits-noise)). `Staquia.alphabet({ noise: "off" })` gives the same positions every time: `"mmmmm!"`, `"mmmmn!"`, `"mmmmo!"` and `"mmmmmn"` above.
+
+### Try it in the browser
+
+Three small examples run in StackBlitz, nothing to install (they use the latest `staquia` from npm, sources in [`examples/`](examples/)):
+
+- [Positions in five minutes](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/basics?file=src%2Fmain.ts): positions as plain strings, at either end and between two rows.
+- [Drag and drop](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/drag-and-drop?file=src%2Fmain.ts): a SortableJS list that saves one row per move.
+- [A full gap](https://stackblitz.com/github/Nona9614/staquia-js/tree/master/examples/full-gap?file=src%2Fmain.ts): moves into the same gap until `move` returns an `Err`, then `repair`.
 
 ## How positions work
 

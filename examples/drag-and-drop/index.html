@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staquia: drag and drop</title>
+  </head>
+  <body>
+    <main>
+      <h1>Drag and drop, one row per move</h1>
+      <p>
+        Drag the tasks. <code>LexicalList</code> gives the moved task a new position and tells you which rows to save: only that
+        one. The "database" below is sorted with <code>ORDER BY position</code> and follows the list.
+      </p>
+      <section class="panel">
+        <strong>Tasks (drag them)</strong>
+        <ul class="rows" id="tasks"></ul>
+      </section>
+      <section class="panel">
+        <strong>Database: <span id="writes">0</span> rows written</strong>
+        <ul class="rows" id="database"></ul>
+        <div class="log" id="log"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staquia: positions in five minutes</title>
+  </head>
+  <body>
+    <main>
+      <h1>Positions in five minutes</h1>
+      <p>
+        A position is a short string. Sort the rows by it (<code>ORDER BY position</code>) and you get your order back. Add rows at
+        either end or between two others: only the new row gets a position, the others never change.
+      </p>
+      <button id="end">Add at the end</button>
+      <button id="start">Add at the start</button>
+      <button id="between">Insert between the first two</button>
+      <button id="reset">Reset</button>
+      <section class="panel">
+        <strong>Rows, ORDER BY position</strong>
+        <ul class="rows" id="rows"></ul>
+      </section>
+      <section class="panel">
+        <strong>What the system did</strong>
+        <div class="log" id="log"></div>
+      </section>
+      <p>
+        The presets end every new position with one random letter (low noise), so two people inserting at the same place at the
+        same moment don't get the same position. Use <code>Staquia.alphabet({ noise: "off" })</code> for the same positions on
+        every run.
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

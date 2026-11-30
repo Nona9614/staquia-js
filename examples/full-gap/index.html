@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staquia: a full gap</title>
+  </head>
+  <body>
+    <main>
+      <h1>When a gap is full</h1>
+      <p>
+        Each click drops the last moved item right after the first one, always into the same gap. The new position takes the
+        middle of a smaller and smaller gap, so it gets longer. Before positions get too long, <code>move</code> returns an
+        <code>Err</code> and changes nothing: no exception, no broken order. <code>repair</code> spaces the positions around the
+        gap again and returns the few rows to save.
+      </p>
+      <button id="move">Move into the same gap</button>
+      <button id="fill">Fill until it's full</button>
+      <button id="repair">Repair the gap</button>
+      <section class="panel">
+        <strong>The list</strong>
+        <ul class="rows" id="rows"></ul>
+      </section>
+      <section class="panel">
+        <strong>What happened</strong>
+        <div class="log" id="log"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
