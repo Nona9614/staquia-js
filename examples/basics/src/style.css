@@ -76,12 +76,24 @@ button:hover {
   background: var(--background);
 }
 
+/* A box of its own, newest line first: it scrolls instead of growing with every operation */
 .log {
-  max-height: 220px;
-  overflow: auto;
+  height: 180px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: var(--background);
   font-family: ui-monospace, monospace;
   font-size: 0.85rem;
+  line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log:empty::before {
+  content: "Nothing yet";
+  color: var(--muted);
 }
 
 .ok {

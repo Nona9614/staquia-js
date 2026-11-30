@@ -69,7 +69,10 @@ function restore() {
 
 Sortable.create(tasks, {
   animation: 150,
-  onEnd({ item }) {
+  onEnd({ item, oldIndex, newIndex }) {
+    // Dropped where it was: nothing moved, nothing to save
+    if (oldIndex === newIndex) return;
+
     const before = item.previousElementSibling as HTMLElement | null;
     const after = item.nextElementSibling as HTMLElement | null;
     const id = Number(item.dataset.id);
