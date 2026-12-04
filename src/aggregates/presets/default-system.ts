@@ -30,7 +30,7 @@ import { presetLengths, presetOptions } from "./preset-options.js";
  *
  * @remarks
  * Try other settings for your project in the Setup App of the
- * [documentation](https://nona9614.github.io/staquia-js/#view=setup&lang=javascript).
+ * [documentation](https://nona9614.github.io/staquia/#view=setup&lang=javascript).
  */
 export default function defaultSystem(this: typeof Staquia, options?: IPresetOptions): Staquia {
   return this.create("!", "\u00B0", "\u04B1", ...presetLengths(options), presetOptions(options));

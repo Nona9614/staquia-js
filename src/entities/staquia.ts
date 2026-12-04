@@ -39,7 +39,7 @@ import { alphabet, ascii, base36, defaultSystem, urlSafe } from "../aggregates/p
  * if (core.ok) console.log(core.value.toString()); // "mmmmmn"
  *
  * @remarks
- * Read the guide at the [Staquia](https://nona9614.github.io/staquia-js/#view=get-started&lang=javascript) documentation page.
+ * Read the guide at the [Staquia](https://nona9614.github.io/staquia/#view=get-started&lang=javascript) documentation page.
  */
 export default class Staquia implements IForger, IOverflowVerifier, IConfigurableNoise, ISpacer {
   #system!: IComplexSystem;
