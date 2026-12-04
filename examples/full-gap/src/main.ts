@@ -11,7 +11,8 @@ interface Product {
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const list = new LexicalList<number, Product>(Staquia.alphabet());
-["Apples", "Bread", "Cheese", "Dates"].forEach((name, index) => list.push({ id: index + 1, name, position: "" }));
+// Every operation returns a Result: these ids are new, so a failure can only be a bug
+["Apples", "Bread", "Cheese", "Dates"].forEach((name, index) => list.push({ id: index + 1, name, position: "" }).expect("a new id"));
 let moves = 0;
 
 function log(text: string, kind: "ok" | "err") {
