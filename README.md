@@ -1,3 +1,5 @@
+<img src="https://nona9614.github.io/staquia/brand/staquia.svg" alt="" width="72" align="right" />
+
 # Staquia
 
 [![npm](https://img.shields.io/npm/v/staquia.svg)](https://www.npmjs.com/package/staquia)

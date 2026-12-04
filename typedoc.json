@@ -1,7 +1,23 @@
 {
   "name": "Staquia API",
-  "entryPoints": ["src/docs.ts"],
+  "entryPoints": [
+    "src/docs.ts"
+  ],
   "out": "docs/api",
   "entryPointStrategy": "expand",
-  "highlightLanguages": ["bash", "css", "html", "javascript", "js", "json", "jsx", "shell", "sql", "ts", "tsx", "typescript"]
+  "highlightLanguages": [
+    "bash",
+    "css",
+    "html",
+    "javascript",
+    "js",
+    "json",
+    "jsx",
+    "shell",
+    "sql",
+    "ts",
+    "tsx",
+    "typescript"
+  ],
+  "favicon": "assets/staquia.svg"
 }

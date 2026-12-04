@@ -13,6 +13,8 @@ Select a Staquia version below to view the changelog history:
 
 ## Unreleased
 
+- The README and the API reference show the Staquia icon (the reference uses it as its favicon).
+
 ## V0.8.0
 
 Configurations are checked when a system is created, with the same rules and messages as the Rust and Python libraries, and results get `expect` and `unwrap`. The same positions as 0.7.0, the Rust library 0.3.1 and the Python package 0.1.0.
