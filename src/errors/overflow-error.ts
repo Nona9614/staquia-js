@@ -13,7 +13,7 @@ import IPosition from "../interfaces/position.js";
  * @example
  * import Staquia, { OverflowError } from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const result = system.next(system.forge("zzzzz"));
  * if (!result.ok && result.error instanceof OverflowError) {

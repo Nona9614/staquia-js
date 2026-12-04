@@ -31,7 +31,7 @@ export default interface IListSpacer<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    *
    * // Trusted (default): the rows come sorted from the database, e.g. ORDER BY position
    * const loaded = list.set([
@@ -76,7 +76,7 @@ export default interface IListSpacer<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * list.set([{ id: 1, position: "aaaaa" }, { id: 2, position: "bbbbb" }]);
    *
    * // Highest id first
@@ -102,7 +102,7 @@ export default interface IListSpacer<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * list.set([{ id: 1, position: "aaaaa" }, { id: 2, position: "bbbbb" }]);
    *
    * const rebalanced = list.rebalance();
@@ -130,7 +130,7 @@ export default interface IListSpacer<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * for (let id = 1; id <= 40; id++) list.push({ id, position: "" });
    *
    * // Moves each new item right after the last moved one, into the same gap: the positions get longer

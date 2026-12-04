@@ -13,7 +13,7 @@ import IPosition from "../interfaces/position.js";
  * import Staquia, { ThresholdReachedError } from "staquia";
  *
  * // lϰ = ceil((1 - 0.15) * 20) = 17
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const result = system.forge("mmmmmmmmmmmmmmmmm"); // 17 characters
  * if (!result.ok && result.error instanceof ThresholdReachedError) {

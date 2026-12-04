@@ -9,8 +9,8 @@ import IPosition from "../interfaces/position.js";
  * @example
  * import Staquia, { SystemMismatchError } from "staquia";
  *
- * const alphabet = Staquia.create("!", "a", "z", 5, 15, 0.15);
- * const digits = Staquia.create("#", "0", "9", 5, 15, 0.15);
+ * const alphabet = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
+ * const digits = Staquia.create("#", "0", "9", 5, 15, 0.15).expect("a valid system");
  *
  * const result = alphabet.next(digits.start());
  * if (!result.ok) console.log(result.error instanceof SystemMismatchError); // true

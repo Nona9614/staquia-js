@@ -3,7 +3,7 @@
 Select a Staquia version below to view the changelog history:
 
 - [Unreleased](#unreleased)
-- [Staquia 0.7.1](#V0.7.1) **Current**
+- [Staquia 0.8.0](#V0.8.0) **Current**
 - [Staquia 0.7.0](#V0.7.0)
 - [Staquia 0.6.0](#V0.6.0)
 - [Staquia 0.5.1](#V0.5.1)
@@ -13,12 +13,18 @@ Select a Staquia version below to view the changelog history:
 
 ## Unreleased
 
-## V0.7.1
+## V0.8.0
 
-Documentation only, the same code and positions as 0.7.0.
+Configurations are checked when a system is created, with the same rules and messages as the Rust and Python libraries, and results get `expect` and `unwrap`. The same positions as 0.7.0, the Rust library 0.3.1 and the Python package 0.1.0.
 
+- **Breaking: `Staquia.create` and `Staquia.fromCharacters` return a `Result<Staquia, CreateError>`**, and check the configuration like the Rust and Python libraries, with the same rules and messages. Until now any configuration was accepted and an invalid one only showed later as wrong positions. Write `Staquia.create(...).expect("a valid system")` for a configuration written by hand, or check `ok` for one that comes from settings or users.
+- **Breaking: the presets with options return a `Result`.** `Staquia.urlSafe()` still returns the system (it can't fail); `Staquia.urlSafe({ ln: 6 })` returns a `Result`, as the options may break a rule. TypeScript gives each call its type.
+- New `CreateError` (`type`: `CreateErrorType`): `"order"` (not `zero < first <= last`), `"character"` (not a single character, above `U+FFFF`, or a range over the surrogates), `"length"` (`ln` or `lz` below `1`, not whole, or `ln + lz` above `32`), `"threshold"` (`fϰ` outside `0` to `1`), `"few-characters"` and `"unsorted"` (character sets), and `"noise"` (an unknown level, or one that doesn't leave 2 digits of `lz`).
+- **`expect(message)` and `unwrap()`** on `Ok` and `Err`, like Rust: `expect` returns the value or throws an `Error` with the message, followed by the message of the error, and the error as its `cause`; `unwrap` throws the error itself, a last resort for scripts and tests. They are the only functions that throw, and only when you call them on an error.
+- **Breaking for custom implementations:** `Result<T, E>` is now `Ok<T> | Err<E>` (it was the shape `{ ok, value }` or `{ ok, error }`), so a custom `IForger` must return `new Ok(...)` and `new Err(...)`, as the library does.
 - The documentation site moved to its own repository and address: [nona9614.github.io/staquia](https://nona9614.github.io/staquia/). The README, the package homepage and the API reference link it; the old `staquia-js` address redirects there and keeps the API reference at `/api/`.
 - The README links the Rust crate and the new Python package (`pip install staquia`), which create the same positions.
+- The documentation handles every result in its examples: `expect` with the reason for what can only fail by a bug, and `ok` checks for the rest.
 
 ## V0.7.0
 

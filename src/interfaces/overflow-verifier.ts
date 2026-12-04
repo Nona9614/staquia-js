@@ -15,7 +15,7 @@ export default interface IOverflowVerifier {
    * import Staquia from "staquia";
    *
    * // lmax = 5 + 15 = 20
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const start = system.start(); // "mmmmm!", 6 characters
    * if (start.ok) console.log(system.hasOverflow(start.value)); // false
@@ -31,7 +31,7 @@ export default interface IOverflowVerifier {
    * import Staquia from "staquia";
    *
    * // lϰ = ceil((1 - 0.15) * 20) = 17
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * // A position of 17 characters is valid, but it comes inside the error
    * const long = system.forge("mmmmmmmmmmmmmmmmm");

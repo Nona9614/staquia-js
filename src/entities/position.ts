@@ -13,7 +13,7 @@ import Ordering from "../unions/ordering.js";
  * @example
  * import Staquia, { Position } from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const start = system.start();
  * if (start.ok) {

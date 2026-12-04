@@ -78,7 +78,7 @@ export default class LexicalListTestsSort extends Spec {
   @test("Should not change the list nor the objects when the system has no room to sort.", "sort")
   lexical_list_sort_without_room() {
     // N has one digit from "a" to "c": sorting has room for "b!" and "c!" only
-    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0));
+    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0).unwrap());
     const objects = [
       { id: 1, position: "a!" },
       { id: 2, position: "b!" },
@@ -100,7 +100,7 @@ export default class LexicalListTestsSort extends Spec {
   @test("Should sort exactly as many items as the system has room for.", "sort")
   lexical_list_sort_up_to_the_room() {
     for (const [first, last, ln] of [["a", "c", 1], ["a", "c", 2], ["a", "d", 2], ["a", "b", 3]] as const) {
-      const system = Staquia.create("!", first, last, ln, 3, 0);
+      const system = Staquia.create("!", first, last, ln, 3, 0).unwrap();
       // The room: the positions stacked one by one from the start
       let room = 1;
       let position = assert_ok(system.start());
@@ -155,7 +155,7 @@ export default class LexicalListTestsSort extends Spec {
 
   @test("Should not change the list nor the objects when the system has no room to rebalance.", "rebalance")
   lexical_list_rebalance_without_room() {
-    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0));
+    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0).unwrap());
     const objects = [
       { id: 1, position: "a!" },
       { id: 2, position: "b!" },

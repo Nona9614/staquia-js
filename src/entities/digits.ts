@@ -38,7 +38,7 @@ import {
  * @example
  * import Staquia from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const next = system.next(system.start()); // "mmmmn!"
  * if (next.ok) {

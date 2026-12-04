@@ -28,7 +28,7 @@ type Noise = typeof NOISE_OFF | typeof NOISE_LOW | typeof NOISE_HIGH;
  * @example
  * import Staquia from "staquia";
  *
- * const system = Staquia.alphabet({ noise: "high" });
+ * const system = Staquia.alphabet({ noise: "high" }).expect("a valid system");
  * const start = system.start();
  * if (start.ok) console.log(start.value.toString()); // "mmmmm" and two random digits, like "mmmmmqd"
  *

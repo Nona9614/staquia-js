@@ -14,7 +14,7 @@ import IOrdinal from "./ordinal.js";
  * @example
  * import Staquia from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const position = system.forge("mmmmm!m");
  * if (position.ok) {
@@ -45,7 +45,7 @@ export default interface IPosition extends IOrdinal<IPosition> {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const next = system.next(system.start());
    * if (next.ok) {

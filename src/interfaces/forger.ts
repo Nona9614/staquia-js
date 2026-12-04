@@ -22,7 +22,7 @@ export default interface IForger {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    * const start = system.start();
    *
    * if (start.ok) {
@@ -45,7 +45,7 @@ export default interface IForger {
    * @example
    * import Staquia, { InvalidCharacterError } from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const xy = system.forge("xy");
    * if (xy.ok) console.log(xy.value.toString()); // "xy!!!!"
@@ -72,7 +72,7 @@ export default interface IForger {
    * import Staquia from "staquia";
    *
    * // The middle digit of "a" to "z" (with the zero "!") is "m"
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const start = system.start();
    * if (start.ok) console.log(start.value.toString()); // "mmmmm!"
@@ -97,7 +97,7 @@ export default interface IForger {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    * const start = system.start(); // "mmmmm!"
    * const next = system.next(start); // "mmmmn!"
    *
@@ -128,7 +128,7 @@ export default interface IForger {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const next = system.next(system.start());
    * if (next.ok) console.log(next.value.toString()); // "mmmmn!"
@@ -159,7 +159,7 @@ export default interface IForger {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const previous = system.previous(system.start());
    * if (previous.ok) console.log(previous.value.toString()); // "mmmml!"

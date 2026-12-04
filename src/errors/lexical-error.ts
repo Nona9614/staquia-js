@@ -19,7 +19,7 @@ export type LexicalErrorType = "map-overflow" | "not-found" | "position" | "not-
  * @example
  * import Staquia, { LexicalList } from "staquia";
  *
- * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+ * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
  *
  * const result = list.move(9, 1, 2);
  * if (!result.ok) console.log(result.error.type); // "not-found"

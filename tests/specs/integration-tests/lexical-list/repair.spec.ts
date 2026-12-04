@@ -88,7 +88,7 @@ export default class LexicalListTestsRepair extends Spec {
 
   @test("Should not change the list nor the objects when the system has no room to repair.", "repair")
   lexical_list_repair_without_room() {
-    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0));
+    const sut = new LexicalList<number, Item>(Staquia.create("!", "a", "c", 1, 3, 0).unwrap());
     const objects = [
       { id: 1, position: "a!" },
       { id: 2, position: "b!" },

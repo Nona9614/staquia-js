@@ -28,8 +28,8 @@ export default class StaquiaTestsPresets extends Spec {
   @test("Should create the positions of every preset.", "presets")
   staquia_presets_start() {
     const off = { noise: "off" } as const;
-    const starts = [Staquia.default(off), Staquia.alphabet(off), Staquia.ascii(off), Staquia.urlSafe(off), Staquia.base36(off)].map((system) => {
-      const start = system.start();
+    const starts = [Staquia.default(off), Staquia.alphabet(off), Staquia.ascii(off), Staquia.urlSafe(off), Staquia.base36(off)].map((result) => {
+      const start = result.unwrap().start();
       return start.ok ? start.value.toString() : "error";
     });
     assert.deepEqual(starts, ["ʰʰʰʰʰ!", "mmmmm!", "PPPPP!", "VVVVV-", "iiiii0"]);
@@ -54,8 +54,8 @@ export default class StaquiaTestsPresets extends Spec {
         assert.notEqual(start.value.toString()[5], zeroDigit);
       }
     }
-    assert.equal(Staquia.create("!", "a", "z", 5, 15, 0.15).noise, "off", "create stays deterministic");
-    assert.equal(Staquia.alphabet({ noise: "high" }).noise, "high");
+    assert.equal(Staquia.create("!", "a", "z", 5, 15, 0.15).unwrap().noise, "off", "create stays deterministic");
+    assert.equal(Staquia.alphabet({ noise: "high" }).unwrap().noise, "high");
   }
 
   @test("Should give every preset ln = 5 and lz = 20, so positions are up to 25 characters.", "presets")
@@ -119,7 +119,7 @@ export default class StaquiaTestsPresets extends Spec {
 
   @test("Should treat a set with consecutive digits as the range.", "presets")
   staquia_presets_consecutive_set() {
-    const set = Staquia.fromCharacters("!abcdefghijklmnopqrstuvwxyz", 5, 15, 0.15);
+    const set = Staquia.fromCharacters("!abcdefghijklmnopqrstuvwxyz", 5, 15, 0.15).unwrap();
     const start = Staquia.alphabet().start();
     assert.ok(start.ok);
     const next = set.next(start.value);
@@ -133,7 +133,7 @@ export default class StaquiaTestsPresets extends Spec {
     assert.ok(start.ok);
     const result = Staquia.base36().next(start.value);
     assert.ok(!result.ok && result.error instanceof SystemMismatchError);
-    const longer = Staquia.urlSafe({ ln: 6, noise: "off" });
+    const longer = Staquia.urlSafe({ ln: 6, noise: "off" }).unwrap();
     const other = longer.next(start.value);
     assert.ok(!other.ok && other.error instanceof SystemMismatchError, "Another N length is another system");
     const longerStart = longer.start();

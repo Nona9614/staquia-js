@@ -38,7 +38,7 @@ export const assert_before = (left: IPosition, right: IPosition) => {
  * as the list, so every generated position must respect the string order and `compare`.
  */
 
-export const system = Staquia.create("!", "a", "z", 4, 12, 0.15);
+export const system = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
 
 /** Asserts that forging the string fails at the given index with an `InvalidCharacterError`. */
 export function assert_invalid(string: string, index: number) {

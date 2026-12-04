@@ -1,8 +1,10 @@
 // Types
 import type Staquia from "../../entities/staquia.js";
 import type { IPresetOptions } from "../../interfaces/options.js";
+import type { Result } from "../../result.js";
+import type CreateError from "../../errors/create-error.js";
 // Aggregates
-import { presetLengths, presetOptions } from "./preset-options.js";
+import { presetLengths, presetOptions, presetResult } from "./preset-options.js";
 
 /**
  * Creates the default number system, ready for production: the zero `!`, the digits from
@@ -17,13 +19,13 @@ import { presetLengths, presetOptions } from "./preset-options.js";
  *
  * const system = Staquia.default();
  * // The same as
- * const same = Staquia.create("!", "\u00B0", "\u04B1", 5, 20, 0.15, { noise: "low" });
+ * const same = Staquia.create("!", "\u00B0", "\u04B1", 5, 20, 0.15, { noise: "low" }).expect("a valid system");
  *
  * const start = system.start();
  * if (start.ok) console.log(start.value.toString()); // "ʰʰʰʰʰ" and a random digit
  *
  * // Without noise
- * const exact = Staquia.default({ noise: "off" }).start();
+ * const exact = Staquia.default({ noise: "off" }).expect("a valid system").start();
  * if (exact.ok) console.log(exact.value.toString()); // "ʰʰʰʰʰ!"
  *
  * @returns The default `Staquia` system.
@@ -32,6 +34,15 @@ import { presetLengths, presetOptions } from "./preset-options.js";
  * Try other settings for your project in the Setup App of the
  * [documentation](https://nona9614.github.io/staquia/#view=setup&lang=javascript).
  */
-export default function defaultSystem(this: typeof Staquia, options?: IPresetOptions): Staquia {
-  return this.create("!", "\u00B0", "\u04B1", ...presetLengths(options), presetOptions(options));
+export default function defaultSystem(this: typeof Staquia): Staquia;
+/**
+ * The preset with other lengths, threshold, noise or classes.
+ *
+ * @param options Changes the lengths, the threshold, the noise or the classes, see `IPresetOptions`.
+ * @returns The system, or a `CreateError` when the options are not valid.
+ */
+export default function defaultSystem(this: typeof Staquia, options: IPresetOptions): Result<Staquia, CreateError>;
+export default function defaultSystem(this: typeof Staquia, options?: IPresetOptions): Staquia | Result<Staquia, CreateError>;
+export default function defaultSystem(this: typeof Staquia, options?: IPresetOptions): Staquia | Result<Staquia, CreateError> {
+  return presetResult(this.create("!", "\u00B0", "\u04B1", ...presetLengths(options), presetOptions(options)), options);
 }

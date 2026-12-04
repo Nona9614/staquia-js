@@ -9,7 +9,7 @@ import INumberSystem from "../interfaces/number-system.js";
  * @example
  * import Staquia, { InvalidCharacterError } from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const result = system.forge("abC");
  * if (!result.ok && result.error instanceof InvalidCharacterError) {

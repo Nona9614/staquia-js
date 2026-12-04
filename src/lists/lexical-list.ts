@@ -48,7 +48,7 @@ import LinkedItems from "./linked-items.js";
  *   position: string;
  * }
  *
- * const list = new LexicalList<number, Task>(Staquia.create("!", "a", "z", 5, 15, 0.15));
+ * const list = new LexicalList<number, Task>(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
  *
  * const write: Task = { id: 1, title: "Write", position: "" };
  * const review: Task = { id: 2, title: "Review", position: "" };

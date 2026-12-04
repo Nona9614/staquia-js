@@ -71,7 +71,8 @@ const tasks = [
   { id: 2, title: "Review", position: "" },
   { id: 3, title: "Publish", position: "" },
 ];
-for (const task of tasks) list.push(task);
+// Every operation returns a Result: `expect` what can only fail by a bug (here, a repeated id)
+for (const task of tasks) list.push(task).expect("a new id");
 // tasks positions: "mmmmm", "mmmmn", "mmmmo", each with a random letter, like "mmmmmg", "mmmmnl", "mmmmod"
 
 // Moves the task 3 between the tasks 1 and 2
@@ -79,10 +80,13 @@ const moved = list.move(3, 1, 2);
 if (moved.ok) {
   // Only the task 3 changed, like "mmmmmwz": save only this row
   console.log(moved.value.position.toString());
+} else {
+  // A move can fail when its gap has no room left: handle it (see "Repairing a gap")
+  console.error(moved.error.message);
 }
 ```
 
-The `position` field of your objects is always kept in sync, so after any operation the object itself can be saved. The presets end every new position with a random digit (the low noise), so two users moving an item into the same place at the same time don't get the same position (see [Concurrent edits](#concurrent-edits-noise)). `Staquia.alphabet({ noise: "off" })` gives the same positions every time: `"mmmmm!"`, `"mmmmn!"`, `"mmmmo!"` and `"mmmmmn"` above.
+The `position` field of your objects is always kept in sync, so after any operation the object itself can be saved. The presets end every new position with a random digit (the low noise), so two users moving an item into the same place at the same time don't get the same position (see [Concurrent edits](#concurrent-edits-noise)). `Staquia.alphabet({ noise: "off" })` (a `Result`, as it has options) gives the same positions every time: `"mmmmm!"`, `"mmmmn!"`, `"mmmmo!"` and `"mmmmmn"` above.
 
 ### Try it in the browser
 
@@ -125,20 +129,31 @@ const system = Staquia.create(
   5, // ln: the fixed length of the N section
   15, // lz: the maximum length of the Z section
   0.15, // fϰ: from 0 to 1, how close to the maximum length the threshold is reached
-);
+).expect("a valid system");
 
 // Or use the default system: Staquia.create("!", "°", "ұ", 5, 20, 0.15, { noise: "low" })
 const defaults = Staquia.default();
 ```
 
+`create` returns a `Result`: a `CreateError` when the configuration breaks a rule. A configuration written by hand can only fail by a bug, so `expect` it with the reason it is valid; one that comes from your settings or your users, check it:
+
+```js
+const result = Staquia.create("!", "a", "z", settings.ln, settings.lz, 0.15);
+if (!result.ok) console.error(result.error.message); // "The lengths must be ln >= 1, lz >= 1 and ln + lz <= 32 (got ln = 0, lz = 15)."
+```
+
 The digits are every character from `first` to `last` (in unicode order) plus the `zero`, so the example above is a 27th base number system. The characters must follow these rules:
 
-- `zero` must be smaller than `first`, and `first` smaller than `last`, by their unicode value.
+- `zero` must be smaller than `first`, and `first` smaller than or equal to `last`, by their unicode value.
 - Use characters from the [Basic Multilingual Plane](https://en.wikipedia.org/wiki/Plane_(Unicode)#Basic_Multilingual_Plane) (up to `U+FFFF`), so JavaScript, UTF-8 and UTF-16 compare them in the same order.
+- `ln` and `lz` are whole numbers of at least `1`, with `ln + lz` at most `32`, and `fϰ` is from `0` to `1`.
+- With noise, `lz` must leave 2 digits for the order: at least `3` with `"low"` and `4` with `"high"`.
+
+The same rules as the Rust and Python libraries, with the same `CreateError` messages.
 
 ### Presets
 
-Ready to use systems, no parameters to choose. Each one takes optional lengths and noise: `Staquia.urlSafe({ ln: 6 })`. Every preset has **low noise** by default (one random digit at the end of every new position, see [Concurrent edits](#concurrent-edits-noise)); `{ noise: "off" }` gives the start positions of the table every time. `Staquia.create` and `Staquia.fromCharacters` have no noise unless it is passed.
+Ready to use systems, no parameters to choose: `Staquia.urlSafe()` returns the system and never fails. Each one takes optional lengths and noise, and then returns a `Result`, as the options may break a rule: `Staquia.urlSafe({ ln: 6 }).expect("a valid system")`. Every preset has **low noise** by default (one random digit at the end of every new position, see [Concurrent edits](#concurrent-edits-noise)); `{ noise: "off" }` gives the start positions of the table every time. `Staquia.create` and `Staquia.fromCharacters` have no noise unless it is passed.
 
 | Preset | Characters | Base | Start (`noise: "off"`) | Pick it when |
 | ------ | ---------- | ---- | ----- | ------------ |
@@ -154,7 +169,7 @@ Any other set of characters works too, not only a range: `Staquia.fromCharacters
 
 ```js
 // The digits without the vowels: "0" is the zero, base 22
-const system = Staquia.fromCharacters("0bcdfghjklmnpqrstvwxyz", 5, 15, 0.15);
+const system = Staquia.fromCharacters("0bcdfghjklmnpqrstvwxyz", 5, 15, 0.15).expect("a valid system");
 ```
 
 ### Using several systems
@@ -165,12 +180,12 @@ Positions can only be used by systems with the same configuration (the same `zer
 
 ```js
 const alphabet = Staquia.alphabet();
-const digits = Staquia.create("#", "0", "9", 5, 15, 0.15);
+const digits = Staquia.create("#", "0", "9", 5, 15, 0.15).expect("a valid system");
 
 alphabet.next(digits.start()); // Fails with a SystemMismatchError
 
 // Systems with the same configuration share their positions
-const copy = Staquia.create("!", "a", "z", 5, 15, 0.15);
+const copy = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
 copy.next(alphabet.start()); // "mmmmn!"
 ```
 
@@ -188,7 +203,7 @@ class JsonPosition extends Position {
   }
 }
 
-const system = Staquia.create("!", "a", "z", 5, 15, 0.15, { position: JsonPosition });
+const system = Staquia.create("!", "a", "z", 5, 15, 0.15, { position: JsonPosition }).expect("a valid system");
 const start = system.start().value;
 
 start instanceof JsonPosition; // true
@@ -255,7 +270,7 @@ a.toString(); // "mmmmm!m"
 
 ## Results and errors
 
-The library does not throw, every operation that may fail returns a `Result`:
+The library does not throw, every operation that may fail returns a `Result` (only `expect` and `unwrap` throw, when you call them on an error):
 
 ```js
 const result = system.next(system.forge("zzzzz"));
@@ -274,6 +289,7 @@ if (result.ok) {
 | `SystemMismatchError`   | `next`, `previous` and `core`       | The position was created by a system with a different configuration.                    |
 | `InvalidCharacterError` | `forge`                             | The string contains a character that is not a digit, `error.index` tells which one.      |
 | `LexicalError`          | `LexicalList` and `LexicalItem`     | An operation over the list failed, `error.type` tells the reason (see below).            |
+| `CreateError`           | `create`, `fromCharacters`, presets with options | The configuration breaks a rule (see [Creating a system](#creating-a-system)), `error.type` tells which. |
 
 ```js
 import { OverflowError } from "staquia";
@@ -282,6 +298,17 @@ const result = system.next(system.forge("zzzzz"));
 if (!result.ok && result.error instanceof OverflowError) {
   // N is already the last value, the positions must be spaced again
 }
+```
+
+#### `expect` and `unwrap`
+
+When a failure can only be a bug in your code, like a configuration written by hand, `result.expect("why it can't fail")` returns the value or throws an `Error` with your message, followed by the message of the error, and the error as its `cause`. `result.unwrap()` throws the error itself without saying why it was not expected: a last resort for scripts and tests. In an app, check `ok` and handle the error: the errors tell what failed and how to fix it, which is lost when every result is unwrapped.
+
+```js
+const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"); // the quick path, for what is certain
+
+const next = system.next(position); // a position can run out of room: handle it
+if (!next.ok) repair();
 ```
 
 There are no event handlers for the overflow or the threshold: every failure is returned and checked synchronously, in the same place it happens. To check a position you already have, the system also exposes the same conditions:
@@ -440,7 +467,7 @@ When two clients move an item into the same gap at the same time, without noise 
 ```js
 import Staquia from "staquia";
 
-const system = Staquia.default({ noise: "high" });
+const system = Staquia.default({ noise: "high" }).expect("a valid system");
 ```
 
 | Noise              | Random digits | Collision odds of two clients (default system) | Moves into one gap (default system) |

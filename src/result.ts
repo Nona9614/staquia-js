@@ -4,13 +4,18 @@
  * The library never throws: every function that can fail returns a `Result`. Check `ok` first,
  * then TypeScript lets you read `value` or `error`.
  *
+ * Where a failure can only be a bug in your code (a configuration written by hand, a position you just
+ * created), `expect(message)` returns the value or throws an `Error` with your message and the error as its
+ * `cause`. `unwrap()` throws the error itself, without saying why it was not expected: keep it for scripts
+ * and tests, and handle the errors in an app.
+ *
  * @template T - The type of the successful value.
  * @template E - The type of the error.
  *
  * @example
  * import Staquia, { OverflowError } from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const result = system.next(system.forge("zzzzz"));
  * if (result.ok) {
@@ -19,15 +24,7 @@
  *   console.log(result.error.message); // explains that "zzzzz" is already the last value of N
  * }
  */
-export type Result<T, E> =
-  | {
-      readonly ok: true;
-      readonly value: T;
-    }
-  | {
-      readonly ok: false;
-      readonly error: E;
-    };
+export type Result<T, E> = Ok<T> | Err<E>;
 
 /**
  * A successful `Result`, with its `value`.
@@ -60,6 +57,32 @@ export class Ok<T> {
    */
   constructor(value?: T) {
     this.#value = value!;
+  }
+
+  /**
+   * Returns the value. On an `Err` it throws an `Error` with `message` and the error as its `cause`, so state
+   * why the operation can't fail here: the quick path for what is certain, like a configuration written by hand.
+   *
+   * @param message Why the result is expected to be `Ok`.
+   *
+   * @example
+   * import Staquia from "staquia";
+   *
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
+   */
+  expect(message: string): T {
+    void message;
+    return this.#value;
+  }
+
+  /**
+   * Returns the value. On an `Err` it throws the error itself, without saying why it was not expected.
+   *
+   * A last resort for scripts and tests: in an app prefer checking `ok` and handling the error, or `expect`
+   * with the reason the operation can't fail.
+   */
+  unwrap(): T {
+    return this.#value;
   }
 
   /**
@@ -101,6 +124,37 @@ export class Err<E> {
    */
   constructor(error: E) {
     this.#error = error;
+  }
+
+  /**
+   * Throws an `Error` with `message`, followed by the message of the error, and the error as its `cause`.
+   *
+   * @param message Why the result was expected to be `Ok`.
+   *
+   * @example
+   * import Staquia, { CreateError } from "staquia";
+   *
+   * try {
+   *   Staquia.create("!", "a", "z", 0, 15, 0.15).expect("a valid system");
+   * } catch (error) {
+   *   console.log((error as Error).message); // "a valid system: The lengths must be ln >= 1, ..."
+   *   console.log((error as Error).cause instanceof CreateError); // true
+   * }
+   */
+  expect(message: string): never {
+    const error = this.#error;
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`${message}: ${detail}`, { cause: error });
+  }
+
+  /**
+   * Throws the error itself, without saying why it was not expected.
+   *
+   * A last resort for scripts and tests: in an app prefer checking `ok` and handling the error, or `expect`
+   * with the reason the operation can't fail.
+   */
+  unwrap(): never {
+    throw this.#error;
   }
 
   /**

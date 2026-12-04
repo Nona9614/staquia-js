@@ -13,11 +13,15 @@ import IConfigurableNoise from "../interfaces/configurable-noise.js";
 import ISpacer from "../interfaces/spacer.js";
 // Errors
 import { IPositionError } from "../errors/position-error.js";
+import CreateError from "../errors/create-error.js";
+// Results
+import { Err, Ok, type Result } from "../result.js";
 // Unions
 import { NoiseLevel } from "../unions/noise.js";
 // Aggregates
 import { noiseLevel } from "../aggregates/noise/levels.js";
 import { alphabet, ascii, base36, defaultSystem, urlSafe } from "../aggregates/presets/index.js";
+import { verifyLengths, verifyNoise, verifyRange, verifySet } from "../aggregates/definition/index.js";
 
 /**
  * A lexicographic number system that creates **positions**: short strings that keep the order of a list.
@@ -30,7 +34,7 @@ import { alphabet, ascii, base36, defaultSystem, urlSafe } from "../aggregates/p
  * @example
  * import Staquia from "staquia";
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
  *
  * const start = system.start(); // "mmmmm!"
  * const next = system.next(start); // "mmmmn!", stacked after start
@@ -72,7 +76,8 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * positions are compatible.
    *
    * The characters must be sorted by their code without repeating any, and be in the Basic Multilingual Plane (up
-   * to `U+FFFF`), so JavaScript, UTF-8 and UTF-16 compare them in the same order.
+   * to `U+FFFF`), so JavaScript, UTF-8 and UTF-16 compare them in the same order; otherwise, or with invalid
+   * lengths, it returns a `CreateError`.
    *
    * @param characters The zero followed by every digit, sorted by their code.
    * @param ln The fixed length of the `N` section.
@@ -84,12 +89,14 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * import Staquia from "staquia";
    *
    * // The digits without the vowels: "0" is the zero
-   * const system = Staquia.fromCharacters("0bcdfghjklmnpqrstvwxyz", 5, 15, 0.15);
+   * const system = Staquia.fromCharacters("0bcdfghjklmnpqrstvwxyz", 5, 15, 0.15).expect("a valid system");
    * const start = system.start();
    * if (start.ok) console.log(start.value.toString()); // "nnnnn0"
    */
-  static fromCharacters(characters: string, ln: number, lz: number, fϰ: number, options?: IStaquiaOptions) {
-    return new Staquia().#useSystem(new NumberSystem().useSet(characters).useLengths(ln, lz, fϰ).useOptions(options));
+  static fromCharacters(characters: string, ln: number, lz: number, fϰ: number, options?: IStaquiaOptions): Result<Staquia, CreateError> {
+    const error = verifySet(characters) ?? verifyLengths(ln, lz, fϰ) ?? verifyNoise(lz, options?.noise);
+    if (error) return new Err(error);
+    return new Ok(new Staquia().#useSystem(new NumberSystem().useSet(characters).useLengths(ln, lz, fϰ).useOptions(options)));
   }
 
   /**
@@ -97,7 +104,11 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * so its base is `b = (last - first) + 2` (by their unicode values).
    *
    * Use characters of the Basic Multilingual Plane (up to `U+FFFF`), so JavaScript, UTF-8 and UTF-16
-   * compare them in the same order. The characters must be `zero < first < last`.
+   * compare them in the same order. The characters must be `zero < first <= last`, `ln` and `lz` whole numbers of
+   * at least `1` with `ln + lz` at most `32`, and `fϰ` from `0` to `1`; otherwise it returns a `CreateError`.
+   *
+   * A configuration written by hand can only fail by a bug, so `expect` it with the reason it is valid; one that
+   * comes from your users or a file, check `ok` and show the `error`.
    *
    * @param zero The character of the zero digit.
    * @param first The character of the first digit (`1`).
@@ -111,15 +122,21 @@ export default class Staquia implements IForger, IOverflowVerifier, IConfigurabl
    * import Staquia from "staquia";
    *
    * // The alphabet: "!" is 0, "a" is 1 and "z" is 26, a base 27 system
-   * const alphabet = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const alphabet = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const start = alphabet.start();
    * if (start.ok) console.log(start.value.toString()); // "mmmmm!"
    *
-   * @returns The `Staquia` system.
+   * // A configuration from the settings of your app
+   * const result = Staquia.create("!", "a", "z", settings.ln, settings.lz, 0.15);
+   * if (!result.ok) console.log(result.error.message); // why, for example "The lengths must be ln >= 1, ..."
+   *
+   * @returns The `Staquia` system, or a `CreateError` when the configuration is not valid.
    */
-  static create(zero: string, first: string, last: string, ln: number, lz: number, fϰ: number, options?: IStaquiaOptions) {
-    return new Staquia().#useSystem(new NumberSystem().useCharacters(zero, first, last).useLengths(ln, lz, fϰ).useOptions(options));
+  static create(zero: string, first: string, last: string, ln: number, lz: number, fϰ: number, options?: IStaquiaOptions): Result<Staquia, CreateError> {
+    const error = verifyRange(zero, first, last) ?? verifyLengths(ln, lz, fϰ) ?? verifyNoise(lz, options?.noise);
+    if (error) return new Err(error);
+    return new Ok(new Staquia().#useSystem(new NumberSystem().useCharacters(zero, first, last).useLengths(ln, lz, fϰ).useOptions(options)));
   }
 
   /** {@inheritDoc IForger.from} */

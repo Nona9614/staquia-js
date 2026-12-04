@@ -16,7 +16,7 @@ export default interface IOrdinal<T> {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    * const a = system.forge("mmmmm");
    * const b = system.forge("mmmmm!");
    *
@@ -34,7 +34,7 @@ export default interface IOrdinal<T> {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    * const a = system.forge("mmmmm!m");
    * const b = system.forge("mmmmn");
    *
@@ -68,7 +68,7 @@ export default interface IOrdinal<T> {
    * @example
    * import Staquia from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    * const a = system.forge("mmmmm!m");
    * const b = system.forge("mmmmn");
    *

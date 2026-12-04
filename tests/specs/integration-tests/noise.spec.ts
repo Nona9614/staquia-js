@@ -52,7 +52,7 @@ export default class NoiseTests extends Spec {
 
   @test("Should create the same positions as before without noise.", "noise")
   noise_off() {
-    const system = Staquia.alphabet({ noise: "off" });
+    const system = Staquia.alphabet({ noise: "off" }).unwrap();
     assert.equal(system.noise, "off");
     const start = assert_ok(system.start());
     assert.equal(start.toString(), "mmmmm!");
@@ -64,7 +64,7 @@ export default class NoiseTests extends Spec {
   noise_stack() {
     // SplitMix64 from the seed 0 draws 0.8833…, 0.4315… and 0.0264…: the last random digit is 1 + floor(x × 26)
     noiseSeed(0);
-    const low = Staquia.alphabet({ noise: "low" });
+    const low = Staquia.alphabet({ noise: "low" }).unwrap();
     assert.equal(low.noise, "low");
     const start = assert_ok(low.start());
     assert.equal(start.toString(), "mmmmmw");
@@ -73,13 +73,13 @@ export default class NoiseTests extends Spec {
 
     // The first random digit is floor(x × 27) and can be the zero, only the last one can't
     noiseSeed(0);
-    assert.equal(assert_ok(Staquia.alphabet({ noise: "high" }).start()).toString(), "mmmmmwl");
+    assert.equal(assert_ok(Staquia.alphabet({ noise: "high" }).unwrap().start()).toString(), "mmmmmwl");
   }
 
   @test("Should repeat the same positions with the same seed.", "noise")
   noise_seed_repeats() {
     const positions = () => {
-      const system = Staquia.alphabet({ noise: "high" });
+      const system = Staquia.alphabet({ noise: "high" }).unwrap();
       const start = assert_ok(system.start());
       return [start, assert_ok(system.next(start)), assert_ok(system.core(start, system.next(start)))].map((p) => p.toString());
     };
@@ -94,9 +94,9 @@ export default class NoiseTests extends Spec {
 
   @test("Should only add the random digits to Z: N is the exact one.", "noise")
   noise_keeps_n() {
-    const exact = Staquia.alphabet({ noise: "off" });
+    const exact = Staquia.alphabet({ noise: "off" }).unwrap();
     noiseSeed(12);
-    const noisy = Staquia.alphabet({ noise: "high" });
+    const noisy = Staquia.alphabet({ noise: "high" }).unwrap();
     let reference = assert_ok(exact.start());
     for (let k = 0; k < 20; k++) {
       const position = assert_ok(noisy.next(reference));
@@ -110,21 +110,21 @@ export default class NoiseTests extends Spec {
   @test("Should switch the noise off and on again.", "noise")
   noise_switch() {
     noiseSeed(0);
-    const system = Staquia.alphabet({ noise: "high" });
+    const system = Staquia.alphabet({ noise: "high" }).unwrap();
     system.deterministic();
     assert.equal(assert_ok(system.start()).toString(), "mmmmm!");
     system.noisy();
     assert.equal(assert_ok(system.start()).toString(), "mmmmmwl");
 
     // Without noise, `noisy` changes nothing
-    const exact = Staquia.alphabet({ noise: "off" });
+    const exact = Staquia.alphabet({ noise: "off" }).unwrap();
     exact.noisy();
     assert.equal(assert_ok(exact.start()).toString(), "mmmmm!");
   }
 
   @test("Should keep the noise on after spacing the positions again.", "noise")
   noise_after_rebalance() {
-    const list = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
+    const list = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }).unwrap());
     for (let id = 1; id <= 3; id++) assert_ok(list.push({ id, position: "" }));
     assert_ok(list.rebalance());
     // N after "mmmmo!" and two random digits
@@ -136,7 +136,7 @@ export default class NoiseTests extends Spec {
   @test("Should never end a position with the zero.", "noise")
   noise_last_digit() {
     noiseSeed(5);
-    const system = Staquia.alphabet({ noise: "high" });
+    const system = Staquia.alphabet({ noise: "high" }).unwrap();
     let zeroFirst = 0;
     for (let k = 0; k < 3000; k++) {
       const start = assert_ok(system.start()).toString();
@@ -150,7 +150,7 @@ export default class NoiseTests extends Spec {
   @test("Should create the cores strictly between both positions as strings.", "noise")
   noise_core_between() {
     noiseSeed(7);
-    const system = Staquia.alphabet({ noise: "high" });
+    const system = Staquia.alphabet({ noise: "high" }).unwrap();
     const pairs = [
       ["mmmmm", "mmmmn"],
       ["mmmmm", "mmmmmab"],
@@ -178,8 +178,8 @@ export default class NoiseTests extends Spec {
       { id: 4, position: "mmmmp!" },
     ];
     noiseSeed(1);
-    const clientA = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
-    const clientB = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
+    const clientA = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }).unwrap());
+    const clientB = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }).unwrap());
     const a = rows();
     const b = rows();
     assert_ok(clientA.set(a));
@@ -209,11 +209,11 @@ export default class NoiseTests extends Spec {
   noise_list_order() {
     noiseSeed(3);
     for (const system of [
-      Staquia.alphabet({ noise: "low" }),
-      Staquia.alphabet({ noise: "high" }),
-      Staquia.default({ noise: "high" }),
-      Staquia.base36({ noise: "high" }),
-      Staquia.ascii({ noise: "high" }),
+      Staquia.alphabet({ noise: "low" }).unwrap(),
+      Staquia.alphabet({ noise: "high" }).unwrap(),
+      Staquia.default({ noise: "high" }).unwrap(),
+      Staquia.base36({ noise: "high" }).unwrap(),
+      Staquia.ascii({ noise: "high" }).unwrap(),
     ]) {
       const list = new LexicalList<number, Item>(system);
       const random = operations(9);
@@ -241,7 +241,7 @@ export default class NoiseTests extends Spec {
   @test("Should return a collision risk when the random digits don't fit whole.", "noise")
   noise_collision_risk() {
     noiseSeed(11);
-    const system = Staquia.create("!", "a", "z", 2, 4, 0, { noise: "high" });
+    const system = Staquia.create("!", "a", "z", 2, 4, 0, { noise: "high" }).unwrap();
     const low = assert_ok(system.start());
     let high: IPosition = assert_ok(system.next(low));
     const seen = new Set<number>();
@@ -268,7 +268,7 @@ export default class NoiseTests extends Spec {
 
   @test("Should space the positions again without noise.", "noise")
   noise_rebalance() {
-    const list = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }));
+    const list = new LexicalList<number, Item>(Staquia.alphabet({ noise: "high" }).unwrap());
     for (let id = 1; id <= 3; id++) assert_ok(list.push({ id, position: "" }));
     assert.equal(assert_ok(list.toArray())[0]!.position.toString().length, 7);
     assert_ok(list.rebalance());

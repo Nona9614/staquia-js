@@ -19,7 +19,7 @@ export default interface IListEditor<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    *
    * const milk = { id: 1, text: "Milk", position: "" };
    * const added = list.push(milk);
@@ -43,7 +43,7 @@ export default interface IListEditor<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * list.push({ id: 1, text: "Milk", position: "" }); // "mmmmm!"
    *
    * const bread = { id: 2, text: "Bread", position: "" };
@@ -82,7 +82,7 @@ export default interface IListEditor<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * const milk = { id: 1, position: "" };
    * const meat = { id: 2, position: "" };
    * const bread = { id: 3, position: "" };

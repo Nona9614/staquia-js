@@ -25,14 +25,14 @@ export default class StaquiaTestsSystems extends Spec {
 
   @test("Should print each system positions with its own characters.", "systems")
   staquia_systems_independent() {
-    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15);
-    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15);
+    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
+    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15).unwrap();
     const before = assert_ok(alphabet.start()).toString();
 
     assert_system(alphabet, /^[!a-z]+$/, "alphabet");
     assert_system(digits, /^[#0-9]+$/, "digits");
 
-    Staquia.create("~", "A", "Z", 3, 8, 0.15);
+    Staquia.create("#", "A", "Z", 3, 8, 0.15).unwrap();
     Staquia.default();
     assert_system(alphabet, /^[!a-z]+$/, "alphabet");
     assert_system(digits, /^[#0-9]+$/, "digits");
@@ -41,7 +41,7 @@ export default class StaquiaTestsSystems extends Spec {
 
   @test("Should keep printing an existing position the same after creating other systems.", "systems")
   staquia_systems_existing_position() {
-    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15);
+    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
     const position = assert_ok(alphabet.forge("abcd"));
     Staquia.default();
     assert.equal(position.toString(), "abcd!");
@@ -50,7 +50,7 @@ export default class StaquiaTestsSystems extends Spec {
 
   @test("Should not modify the shared Position class.", "systems")
   staquia_systems_base_untouched() {
-    Staquia.create("!", "a", "z", 4, 12, 0.15);
+    Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
     assert.ok(!Object.prototype.hasOwnProperty.call(Position.prototype, "toString"), "Position.prototype must not own a toString.");
   }
 
@@ -69,8 +69,8 @@ export default class StaquiaTestsSystems extends Spec {
         return "custom";
       }
     }
-    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15, { position: CustomPosition });
-    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15, { position: CustomPosition });
+    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15, { position: CustomPosition }).unwrap();
+    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15, { position: CustomPosition }).unwrap();
 
     assert_system(alphabet, /^[!a-z]+$/, "alphabet");
     assert_system(digits, /^[#0-9]+$/, "digits");
@@ -85,8 +85,8 @@ export default class StaquiaTestsSystems extends Spec {
 
   @test("Should accept positions from another system with the same configuration.", "systems")
   staquia_systems_same_configuration() {
-    const first = Staquia.create("!", "a", "z", 4, 12, 0.15);
-    const second = Staquia.create("!", "a", "z", 4, 12, 0.15);
+    const first = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
+    const second = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
     const start = assert_ok(first.start());
     assert.equal(assert_ok(second.next(start)).toString(), "mmmn!");
     assert.equal(assert_ok(second.previous(start)).toString(), "mmml!");
@@ -96,9 +96,9 @@ export default class StaquiaTestsSystems extends Spec {
 
   @test("Should reject positions from a system with a different configuration.", "systems")
   staquia_systems_mismatch() {
-    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15);
-    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15);
-    const longer = Staquia.create("!", "a", "z", 5, 12, 0.15);
+    const alphabet = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
+    const digits = Staquia.create("#", "0", "9", 4, 12, 0.15).unwrap();
+    const longer = Staquia.create("!", "a", "z", 5, 12, 0.15).unwrap();
     const own = assert_ok(alphabet.start());
     const foreign = assert_ok(digits.start());
 
@@ -135,7 +135,7 @@ export default class StaquiaTestsSystems extends Spec {
   @test("Should measure the length like the functions that create the positions.", "sync checks")
   staquia_sync_checks_measure_like_creation() {
     // lmax = 6 and lϰ = 6: "mmmmm!" is created as 5 digits, the zero that completes it doesn't count
-    const tight = Staquia.create("!", "a", "z", 5, 1, 0);
+    const tight = Staquia.create("!", "a", "z", 5, 1, 0).unwrap();
     const start = tight.start();
     assert.ok(start.ok, "The start position is created without a threshold error.");
     assert.equal(start.value.toString(), "mmmmm!");
@@ -143,7 +143,7 @@ export default class StaquiaTestsSystems extends Spec {
     assert.equal(tight.hasOverflow(start.value), false);
 
     // lϰ = 3: "ab" has 2 characters, below the threshold
-    const half = Staquia.create("!", "a", "z", 5, 1, 0.5);
+    const half = Staquia.create("!", "a", "z", 5, 1, 0.5).unwrap();
     const short = half.forge("ab");
     assert.ok(short.ok, "The short string is forged without a threshold error.");
     assert.equal(short.value.toString(), "ab!!!!");

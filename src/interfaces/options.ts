@@ -23,7 +23,7 @@ import { NoiseLevel } from "../unions/noise.js";
  *   }
  * }
  *
- * const system = Staquia.create("!", "a", "z", 5, 15, 0.15, { position: JsonPosition });
+ * const system = Staquia.create("!", "a", "z", 5, 15, 0.15, { position: JsonPosition }).expect("a valid system");
  *
  * const start = system.start();
  * if (start.ok) {
@@ -44,7 +44,7 @@ export default interface IStaquiaOptions extends Partial<ICrafter> {
  * import Staquia from "staquia";
  *
  * // The URL safe characters with a longer `N` section
- * const system = Staquia.urlSafe({ ln: 6 });
+ * const system = Staquia.urlSafe({ ln: 6 }).expect("a valid system");
  */
 export interface IPresetOptions extends IStaquiaOptions {
   /** How many random digits end every new position, see `NoiseLevel`. `"low"` by default in the presets. */

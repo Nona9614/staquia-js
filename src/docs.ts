@@ -66,9 +66,11 @@ import SystemMismatchError from "./errors/system-mismatch-error.js";
 import InvalidCharacterError from "./errors/invalid-character-error.js";
 import LexicalError from "./errors/lexical-error.js";
 import type { LexicalErrorType } from "./errors/lexical-error.js";
+import CreateError from "./errors/create-error.js";
+import type { CreateErrorType } from "./errors/create-error.js";
 import type { IPositionError } from "./errors/position-error.js";
 
-export { OverflowError, ThresholdReachedError, SystemMismatchError, InvalidCharacterError, LexicalError, LexicalErrorType, IPositionError };
+export { OverflowError, ThresholdReachedError, SystemMismatchError, InvalidCharacterError, LexicalError, LexicalErrorType, CreateError, CreateErrorType, IPositionError };
 
 // Results
 import { Ok, Err } from "./result.js";

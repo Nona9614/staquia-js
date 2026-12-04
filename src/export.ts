@@ -6,6 +6,7 @@ import LexicalList from "./lists/lexical-list.js";
 import LexicalItem from "./lists/lexical-item.js";
 // Errors
 import LexicalError from "./errors/lexical-error.js";
+import CreateError from "./errors/create-error.js";
 import OverflowError from "./errors/overflow-error.js";
 import ThresholdReachedError from "./errors/threshold-reached-error.js";
 import CollisionRiskError from "./errors/collision-risk-error.js";
@@ -32,6 +33,7 @@ import IUnicodes from "./interfaces/unicodes.js";
 import type { IPositionResult } from "./results/position-result.js";
 import type { IPositionError } from "./errors/position-error.js";
 import type { LexicalErrorType } from "./errors/lexical-error.js";
+import type { CreateErrorType } from "./errors/create-error.js";
 import type { Result } from "./result.js";
 import type { Item } from "./lists/lexical-item.js";
 import IStaquiaOptions, { IPresetOptions } from "./interfaces/options.js";
@@ -57,6 +59,7 @@ export {
   IPositionResult,
   IPositionError,
   LexicalErrorType,
+  CreateErrorType,
   Result,
   Item,
   IStaquiaOptions,
@@ -68,7 +71,7 @@ export {
 
 // Named exports
 export { noiseSeed } from "./aggregates/noise/random.js";
-export { Digits, Position, LexicalList, LexicalItem, LexicalError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Ok, Err };
+export { Digits, Position, LexicalList, LexicalItem, LexicalError, CreateError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Ok, Err };
 
 // Exports staquia as default
 export default Staquia;

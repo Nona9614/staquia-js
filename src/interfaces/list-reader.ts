@@ -53,7 +53,7 @@ export default interface IListReader<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalList } from "staquia";
    *
-   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+   * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
    * list.push({ id: 1, position: "" });
    * list.unshift({ id: 2, position: "" });
    *

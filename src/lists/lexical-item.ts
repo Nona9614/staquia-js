@@ -41,7 +41,7 @@ export interface Item<K> {
  * @example
  * import Staquia, { LexicalList } from "staquia";
  *
- * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15));
+ * const list = new LexicalList(Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system"));
  * list.push({ id: 1, position: "" });
  * list.push({ id: 2, position: "" });
  *
@@ -103,7 +103,7 @@ export default class LexicalItem<K, T extends Item<K>> {
    * @example
    * import Staquia, { LexicalItem } from "staquia";
    *
-   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15);
+   * const system = Staquia.create("!", "a", "z", 5, 15, 0.15).expect("a valid system");
    *
    * const item = LexicalItem.from(system, { id: 7, position: "mmmmm!" });
    * if (item.ok) console.log(item.value.position.toString()); // "mmmmm!"

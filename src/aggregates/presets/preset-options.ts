@@ -1,4 +1,7 @@
 // Types
+import type Staquia from "../../entities/staquia.js";
+import type CreateError from "../../errors/create-error.js";
+import type { Result } from "../../result.js";
 import type { IPresetOptions } from "../../interfaces/options.js";
 
 /** The characters of `Staquia.ascii()`: `!` as the zero and printable ASCII from `#` to `~` without `'`, `\` and `` ` ``. */
@@ -16,4 +19,12 @@ export function presetLengths(options?: IPresetOptions): [ln: number, lz: number
 /** The options of a preset: low noise unless they say otherwise. */
 export function presetOptions(options?: IPresetOptions): IPresetOptions {
   return { ...options, noise: options?.noise ?? "low" };
+}
+
+/**
+ * Without options a preset is always valid, so it returns the system itself; with options, the `Result` of
+ * creating it, a `CreateError` when they are not valid.
+ */
+export function presetResult(result: Result<Staquia, CreateError>, options?: IPresetOptions): Staquia | Result<Staquia, CreateError> {
+  return options === undefined ? result.expect("The presets are valid without options") : result;
 }

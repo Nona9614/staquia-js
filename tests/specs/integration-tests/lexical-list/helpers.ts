@@ -94,7 +94,7 @@ export const assert_links = (sut: List, ids: number[]) => {
   }
 };
 
-export const system = Staquia.create("!", "a", "z", 4, 12, 0.15);
+export const system = Staquia.create("!", "a", "z", 4, 12, 0.15).unwrap();
 
 /** Creates a new list with items pushed using the passed ids. */
 export function create(...ids: number[]): List {
