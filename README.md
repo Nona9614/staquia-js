@@ -14,7 +14,7 @@ When an item is moved, only **its own** position changes, the surrounding items 
 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=javascript), and every class and function is in the [API reference](https://nona9614.github.io/staquia-js/api/index.html).
 
-The same positions are created by the [Rust crate](https://github.com/Nona9614/staquia-rust) and the [Python package](https://github.com/Nona9614/staquia-python), so a JavaScript app can share its rows with a Rust or Python server.
+The same positions are created by the [Rust crate](https://github.com/Nona9614/staquia-rust), the [Python package](https://github.com/Nona9614/staquia-python) and the [.NET package](https://github.com/Nona9614/staquia-csharp), so a JavaScript app can share its rows with a Rust, Python or C# server.
 
 - [Installation](#installation)
 - [Quick start](#quick-start) (and [examples to try in the browser](#try-it-in-the-browser))
