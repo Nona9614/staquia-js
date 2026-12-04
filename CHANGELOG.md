@@ -3,7 +3,8 @@
 Select a Staquia version below to view the changelog history:
 
 - [Unreleased](#unreleased)
-- [Staquia 0.7.0](#V0.7.0) **Current**
+- [Staquia 0.7.1](#V0.7.1) **Current**
+- [Staquia 0.7.0](#V0.7.0)
 - [Staquia 0.6.0](#V0.6.0)
 - [Staquia 0.5.1](#V0.5.1)
 - [Staquia 0.5.0](#V0.5.0)
@@ -11,6 +12,13 @@ Select a Staquia version below to view the changelog history:
 - [Staquia 0.3.4](#V0.3.4)
 
 ## Unreleased
+
+## V0.7.1
+
+Documentation only, the same code and positions as 0.7.0.
+
+- The documentation site moved to its own repository and address: [nona9614.github.io/staquia](https://nona9614.github.io/staquia/). The README, the package homepage and the API reference link it; the old `staquia-js` address redirects there and keeps the API reference at `/api/`.
+- The README links the Rust crate and the new Python package (`pip install staquia`), which create the same positions.
 
 ## V0.7.0
 
