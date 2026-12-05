@@ -284,6 +284,8 @@ a.less(b); // also: lessOrEqual, greater, greaterOrEqual, equal
 a.toString(); // "mmmmm!m"
 ```
 
+A position is an object, so it never equals a string (`a === "mmmmm!m"` is `false`): compare `a.toString() === "mmmmm!m"`.
+
 ## Results and errors
 
 The library does not throw, every operation that may fail returns a `Result` (only `expect` and `unwrap` throw, when you call them on an error):
@@ -538,6 +540,8 @@ CREATE TABLE tasks (
 `varchar(25)` holds every position of the presets. Check the collation once when you create the table: `SELECT collation_name FROM information_schema.columns WHERE table_name = 'tasks' AND column_name = 'position'` must name a binary collation (empty means the database default, which is rarely binary). A wrong collation fails late, at the first position with a `!`: loading the rows returns a `"not-ordered"` error that shows both positions. the `untrusted` option would hide it and rewrite positions on every load, so fix the collation instead.
 
 Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+
+Two users who move items into the same gap at the same time can get the same position (noise makes it rare). The unique constraint rejects the second write: roll back, read the rows again and repeat the move with the new neighbors.
 
 Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. A new row has no id until the `INSERT`, so take its position first, `list.tail()` for the end or `list.head()` for the top, and let the database give the id: `INSERT INTO tasks (list_id, title, position) VALUES (...) RETURNING id`. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=javascript) has the tables for SQLite, MySQL and SQL Server, the ORM recipes and how to migrate an integer order column.
 <!-- stq:end database -->
