@@ -521,6 +521,8 @@ SELECT * FROM tasks ORDER BY position;
 
 If the collation is not binary, loading the rows with `set` will fail with a `"not-ordered"` error. Using the `untrusted` option in that case will hide the problem and rewrite positions on every load, so fix the collation instead.
 
+Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (whose default `BINARY` collation is already right: drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+
 ## Running the tests
 
 The project is developed with **pnpm only** (for its supply-chain checks, and because it doesn't run the install scripts of dependencies unless they are allowed in `pnpm-workspace.yaml`). Install the dependencies from the lockfile:
