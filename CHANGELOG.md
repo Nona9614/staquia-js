@@ -2,8 +2,8 @@
 
 Select a Staquia version below to view the changelog history:
 
-- [Unreleased](#unreleased)
-- [Staquia 0.8.0](#V0.8.0) **Current**
+- [Staquia 0.9.0](#V0.9.0) **Current**
+- [Staquia 0.8.0](#V0.8.0)
 - [Staquia 0.7.0](#V0.7.0)
 - [Staquia 0.6.0](#V0.6.0)
 - [Staquia 0.5.1](#V0.5.1)
@@ -11,7 +11,9 @@ Select a Staquia version below to view the changelog history:
 - [Staquia 0.4.0](#V0.4.0) **Unstable, do not use**
 - [Staquia 0.3.4](#V0.3.4)
 
-## Unreleased
+## V0.9.0
+
+The same positions as 0.8.0, the Rust crate 0.5.0, the Python package 0.1.2, the C# library 0.3.0, the Java library 0.2.0, the Swift package 0.2.0 and the Go module 0.1.0.
 
 - `Staquia` is also a named export: `import { Staquia }` and `import { type Staquia }` work, besides the default import.
 - README: the shared blocks of every library (the seven packages and versions; the database section with the collation check, the two-step save of a repair and the new-row recipe), and which id `repair` takes when the move goes to the top.
