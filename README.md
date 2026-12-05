@@ -16,7 +16,19 @@ When an item is moved, only **its own** position changes, the surrounding items 
 
 To have a full detailed explanation you can go to the [documentation site](https://nona9614.github.io/staquia/#view=get-started&lang=javascript), and every class and function is in the [API reference](https://nona9614.github.io/staquia-js/api/index.html).
 
-The same positions are created by the [Rust crate](https://github.com/Nona9614/staquia-rust), the [Python package](https://github.com/Nona9614/staquia-python) and the [.NET package](https://github.com/Nona9614/staquia-csharp), so a JavaScript app can share its rows with a Rust, Python or C# server.
+<!-- stq:begin libraries -->
+This library is the JavaScript version of Staquia, which exists in seven languages. For the same system and operations all of them create **the same positions**, so a JavaScript app can share its rows with a server in any of the other languages. JavaScript is the reference: the other libraries replay more than 50,000 operations recorded with it and assert the same strings.
+
+| Language | Package | Version |
+| -------- | ------- | ------- |
+| JavaScript (this one) | [staquia on npm](https://www.npmjs.com/package/staquia) | 0.8.0 |
+| Rust | [staquia on crates.io](https://crates.io/crates/staquia) | 0.4.0 |
+| Python | [staquia on PyPI](https://pypi.org/project/staquia/) | 0.1.1 |
+| C# | [Staquia on NuGet](https://www.nuget.org/packages/Staquia) | 0.2.0 |
+| Java | [io.github.nona9614:staquia on Maven Central](https://central.sonatype.com/artifact/io.github.nona9614/staquia) | 0.1.0 |
+| Swift | [staquia-swift (Swift Package Manager)](https://github.com/Nona9614/staquia-swift) | 0.1.0 |
+| Go | [github.com/Nona9614/staquia-go](https://pkg.go.dev/github.com/Nona9614/staquia-go) | not tagged yet |
+<!-- stq:end libraries -->
 
 - [Installation](#installation)
 - [Quick start](#quick-start) (and [examples to try in the browser](#try-it-in-the-browser))
@@ -39,6 +51,8 @@ The library is shipped only as an ES module.
 ```js
 import Staquia, { LexicalList } from "staquia";
 ```
+
+`Staquia` is also a named export, so `import { Staquia, LexicalList } from "staquia"` and `import { type Staquia } from "staquia"` work too.
 
 Or import it directly from a CDN in the browser:
 
@@ -444,6 +458,8 @@ if (!moved.ok && moved.error.type === "position") {
 list.repair(previous, 32);
 ```
 
+`repair` takes any item next to the full gap: the item before it, or the one after it when the move goes to the top and there is no item before it (`list.repair(previous ?? next)`).
+
 - The new positions are as short as possible, at most two digits longer than `N`. When the items don't fit in that length the reach is doubled and it tries again, so a crowded area takes a few more items.
 - A window that reaches the start or the end of the list stacks its positions from the other side, and one that covers the whole list is a `rebalance`.
 - It returns only the items whose position changed. Like `rebalance` it is all or nothing: the positions are computed before anything changes, and `"not-found"` is returned when there is no item with the id.
@@ -496,32 +512,35 @@ The random digits come from **SplitMix64**, built into the library (no option to
 
 ## Storing positions in a database
 
-Store the position in a text column and always read the rows with `ORDER BY position`. The database **must compare the positions byte by byte** (a binary collation), otherwise its order will not match the library order: many collations ignore symbols like the `!` zero, or ignore the letter case.
+<!-- stq:begin database -->
+Store the position in a text column and always read the rows `ORDER BY position`. The database **must compare the positions byte by byte** (a binary collation), otherwise its order won't match the library order: many collations ignore symbols like the `!` zero, or the letter case.
 
-| Database   | Binary collation                                                                     |
-| ---------- | ------------------------------------------------------------------------------------ |
-| PostgreSQL | `COLLATE "POSIX"` or `COLLATE "C"` (both are the same byte order)                    |
-| MySQL      | `utf8mb4_bin`                                                                        |
-| SQL Server | `Latin1_General_100_BIN2_UTF8` (or any `_BIN2` collation)                            |
-| SQLite     | `BINARY` (the default)                                                               |
-| MongoDB    | The default string comparison, without a `collation` option                         |
+| Database   | Binary collation                                            |
+| ---------- | ----------------------------------------------------------- |
+| PostgreSQL | `COLLATE "C"` or `COLLATE "POSIX"`                          |
+| MySQL      | `utf8mb4_bin`                                               |
+| SQL Server | `Latin1_General_100_BIN2_UTF8` (or any `_BIN2` collation)   |
+| SQLite     | `BINARY` (the default)                                      |
+| MongoDB    | The default string comparison, without a `collation` option |
 
 ```sql
 -- PostgreSQL
 CREATE TABLE tasks (
   id       serial PRIMARY KEY,
+  list_id  integer NOT NULL,
   title    text NOT NULL,
-  position text COLLATE "POSIX" NOT NULL
+  position varchar(25) COLLATE "C" NOT NULL,
+  -- One position per list, checked at the end of the transaction
+  CONSTRAINT tasks_position UNIQUE (list_id, position) DEFERRABLE INITIALLY DEFERRED
 );
-
-CREATE INDEX tasks_position ON tasks (position);
-
-SELECT * FROM tasks ORDER BY position;
 ```
 
-If the collation is not binary, loading the rows with `set` will fail with a `"not-ordered"` error. Using the `untrusted` option in that case will hide the problem and rewrite positions on every load, so fix the collation instead.
+`varchar(25)` holds every position of the presets. Check the collation once when you create the table: `SELECT collation_name FROM information_schema.columns WHERE table_name = 'tasks' AND column_name = 'position'` must name a binary collation (empty means the database default, which is rarely binary). A wrong collation fails late, at the first position with a `!`: loading the rows returns a `"not-ordered"` error that shows both positions. the `untrusted` option would hide it and rewrite positions on every load, so fix the collation instead.
 
-Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (whose default `BINARY` collation is already right: drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+Only PostgreSQL can defer the unique check to the end of the transaction. SQLite (drop `COLLATE` and `DEFERRABLE`, keep a plain `UNIQUE (list_id, position)`), MySQL and SQL Server check it row by row or statement by statement, so a `repair` or `rebalance` saved row by row can fail: a new position may still belong to a row saved a moment later. Save those rows in two steps in the same transaction: first `UPDATE tasks SET position = CONCAT(' ', id) WHERE id IN (...)`, then the new positions.
+
+Read the rows `ORDER BY position` into a list with `set(rows)`, and save only the rows each operation returns. A new row has no id until the `INSERT`, so take its position first, `list.tail()` for the end or `list.head()` for the top, and let the database give the id: `INSERT INTO tasks (list_id, title, position) VALUES (...) RETURNING id`. The [Database chapter](https://nona9614.github.io/staquia/#view=database&lang=javascript) has the tables for SQLite, MySQL and SQL Server, the ORM recipes and how to migrate an integer order column.
+<!-- stq:end database -->
 
 ## Running the tests
 

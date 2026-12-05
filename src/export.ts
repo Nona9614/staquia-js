@@ -71,7 +71,7 @@ export {
 
 // Named exports
 export { noiseSeed } from "./aggregates/noise/random.js";
-export { Digits, Position, LexicalList, LexicalItem, LexicalError, CreateError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Ok, Err };
+export { Staquia, Digits, Position, LexicalList, LexicalItem, LexicalError, CreateError, OverflowError, ThresholdReachedError, CollisionRiskError, SystemMismatchError, InvalidCharacterError, Ok, Err };
 
 // Exports staquia as default
 export default Staquia;
