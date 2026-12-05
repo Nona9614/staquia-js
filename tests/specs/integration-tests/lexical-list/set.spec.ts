@@ -49,7 +49,12 @@ export default class LexicalListTestsSet extends Spec {
       { id: 8, position: "cccc" },
       { id: 9, position: "bbbb" },
     ];
-    assert_lexical_error(sut.set(values), "not-ordered");
+    const result = sut.set(values);
+    assert_lexical_error(result, "not-ordered");
+    if (!result.ok) {
+      assert.ok(result.error.message.includes("(index 2: id 9 'bbbb' is not after id 8 'cccc')"), result.error.message);
+      assert.ok(result.error.message.includes('COLLATE "C"'), result.error.message);
+    }
     assert_links(sut, [1, 2]);
     assert.deepEqual(
       values.map((v) => v.position),

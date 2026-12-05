@@ -45,7 +45,7 @@ export default function set<K, T extends Item<K>>(this: ILinkedItems<K, T>, list
       const current = entries[i]!;
       if (previous.position!.compare(current.position!) !== "less") {
         return new Err(
-          LexicalError.notOrdered(i, previous.value.id, previous.position!.toString(), current.value.id, current.position!.toString()),
+          LexicalError.notOrdered(i, previous.value.id, previous.value.position, current.value.id, current.value.position),
         );
       }
     }

@@ -13,6 +13,7 @@ Select a Staquia version below to view the changelog history:
 
 ## Unreleased
 
+- The not-ordered error of `set` names the two positions as they were received, and tells first to check that the database compares positions byte by byte (Postgres: `COLLATE "C"`): rows read with `ORDER BY position` come out of order with a wrong collation, and the `untrusted` option would hide that. Before, it only suggested `untrusted`.
 - The README and the API reference show the Staquia icon (the reference uses it as its favicon).
 
 ## V0.8.0

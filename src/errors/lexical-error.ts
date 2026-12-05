@@ -123,7 +123,8 @@ export default class LexicalError extends Error {
   static notOrdered(index: number, previousId: unknown, previous: string, id: unknown, position: string) {
     return new LexicalError(
       `The positions are not in ascending order (index ${index}: id ${id} '${position}' is not after id ${previousId} '${previous}'). ` +
-        `Use the 'untrusted' option to sort and repair them.`,
+        `Check that the database compares positions byte by byte (Postgres: COLLATE "C"); ` +
+        `if the rows really are unsorted, use the 'untrusted' option to sort and repair them.`,
       "not-ordered",
     );
   }
