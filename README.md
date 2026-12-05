@@ -62,16 +62,6 @@ Or import it directly from a CDN in the browser:
 </script>
 ```
 
-### CommonJS projects
-
-Node `20.19` or newer can `require` ES modules, so CommonJS projects can still use the library. The default export is in the `default` field:
-
-```js
-const { default: Staquia, LexicalList } = require("staquia");
-```
-
-> **_Note:_** Jest does not transform the `node_modules` folder by default and its ES module support is still experimental. Add `transformIgnorePatterns: ["node_modules/(?!staquia)"]` to its configuration, or use a test runner with native ES module support like Vitest.
-
 ## Quick start
 
 ```js
