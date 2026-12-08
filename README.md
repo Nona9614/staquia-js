@@ -22,7 +22,7 @@ This library is the JavaScript version of Staquia, which exists in seven languag
 | Language | Package | Version |
 | -------- | ------- | ------- |
 | JavaScript (this one) | [staquia on npm](https://www.npmjs.com/package/staquia) | 0.9.0 |
-| Rust | [staquia on crates.io](https://crates.io/crates/staquia) | 0.5.0 |
+| Rust | [staquia on crates.io](https://crates.io/crates/staquia) | 0.6.0 |
 | Python | [staquia on PyPI](https://pypi.org/project/staquia/) | 0.1.2 |
 | C# | [Staquia on NuGet](https://www.nuget.org/packages/Staquia) | 0.3.0 |
 | Java | [io.github.nona9614:staquia on Maven Central](https://central.sonatype.com/artifact/io.github.nona9614/staquia) | 0.2.0 |
