@@ -319,6 +319,32 @@ const next = system.next(position); // a position can run out of room: handle it
 if (!next.ok) repair();
 ```
 
+#### Helpers
+
+`Ok` and `Err` have the same helpers, named like Rust's, so they can be called on a `Result` without checking `ok` first. Each one runs on its own side and returns the result as it is on the other:
+
+| Helper                           | On `Ok`                             | On `Err`                                      |
+| -------------------------------- | ----------------------------------- | --------------------------------------------- |
+| `map(fn)`                        | changes the value                   | returns the same error                        |
+| `mapErr(fn)`                     | returns the same value              | changes the error, like into one of your app  |
+| `andThen(fn)`                    | calls the next operation that can fail | returns the same error, `fn` is not called |
+| `orElse(fn)`                     | returns the same value              | recovers with an operation that can fail      |
+| `unwrapOr(fallback)`             | the value                           | `fallback`, without throwing                  |
+| `unwrapOrElse(fn)`               | the value                           | what `fn` makes from the error                |
+| `isOkAnd(fn)`, `isErrAnd(fn)`    | `fn(value)`, `false`                | `false`, `fn(error)`                          |
+| `inspect(fn)`, `inspectErr(fn)`  | calls `fn` with the value, returns the same result | calls `fn` with the error, returns the same result |
+
+```js
+import Staquia, { OverflowError } from "staquia";
+
+const text = system.next(position).map((next) => next.toString()).unwrapOr(""); // the string, or "" on an error
+const second = system.start().andThen((first) => system.next(first)); // stops at the first error
+if (system.next(position).isErrAnd((error) => error instanceof OverflowError)) repair();
+const settings = Staquia.create(...options).mapErr((error) => new SettingsError(error.message));
+```
+
+TypeScript keeps both types through the chain: `andThen` returns the errors of both steps, `mapErr` the new error type.
+
 There are no event handlers for the overflow or the threshold: every failure is returned and checked synchronously, in the same place it happens. To check a position you already have, the system also exposes the same conditions:
 
 ```js

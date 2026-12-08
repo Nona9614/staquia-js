@@ -2,6 +2,7 @@
 
 Select a Staquia version below to view the changelog history:
 
+- [Staquia 0.10.0](#V0.10.0) **Not released yet**
 - [Staquia 0.9.0](#V0.9.0) **Current**
 - [Staquia 0.8.0](#V0.8.0)
 - [Staquia 0.7.0](#V0.7.0)
@@ -10,6 +11,13 @@ Select a Staquia version below to view the changelog history:
 - [Staquia 0.5.0](#V0.5.0)
 - [Staquia 0.4.0](#V0.4.0) **Unstable, do not use**
 - [Staquia 0.3.4](#V0.3.4)
+
+## V0.10.0
+
+Not released yet. The same positions as 0.9.0.
+
+- `Ok` and `Err` get the helpers of Rust's `Result`: `map`, `mapErr`, `andThen`, `orElse`, `unwrapOr`, `unwrapOrElse`, `isOkAnd`, `isErrAnd`, `inspect` and `inspectErr`. Each has the same name on both classes, so it works on a `Result` without checking `ok`, and TypeScript keeps the value and error types through a chain. They add about 140 bytes gzipped to an app (bundlers keep the methods of a class they keep).
+- `Ok` and `Err` live in `src/results/ok.ts` and `src/results/err.ts`; the imports from `staquia` don't change.
 
 ## V0.9.0
 
