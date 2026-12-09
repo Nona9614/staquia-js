@@ -1,6 +1,9 @@
 // Results
 import { Ok } from "./results/ok.js";
 import { Err } from "./results/err.js";
+// Interfaces
+import type IOk from "./interfaces/ok.js";
+import type IErr from "./interfaces/err.js";
 
 /**
  * The outcome of an operation that can fail: a success with a `value`, or a failure with an `error`.
@@ -18,6 +21,15 @@ import { Err } from "./results/err.js";
  * recovers from an error, `unwrapOr` and `unwrapOrElse` give a fallback instead of throwing, `isOkAnd` and
  * `isErrAnd` test a condition, `inspect` and `inspectErr` read the value or the error and return the same result.
  *
+ * `Result` is the shape `IOk | IErr`, not the `Ok` and `Err` classes, which implement it, so it works with the
+ * results of an app without converting them:
+ *  - `andThen` and `orElse` accept any result with an `ok` property, like the app's own `Ok` and `Err` classes.
+ *  - A staquia result fits the `Result` type of an app when that type also describes a shape (interfaces like
+ *    `IOk` and `IErr`) rather than the app's classes: a class with private fields only accepts its own instances.
+ *
+ * Create results with `new Ok(value)` and `new Err(error)`. Check a result with `ok`, not with `instanceof`: `ok`
+ * works on every result, `instanceof Ok` only on the ones created by that same class.
+ *
  * @template T - The type of the successful value.
  * @template E - The type of the error.
  *
@@ -33,6 +45,7 @@ import { Err } from "./results/err.js";
  *   console.log(result.error.message); // explains that "zzzzz" is already the last value of N
  * }
  */
-export type Result<T, E> = Ok<T> | Err<E>;
+export type Result<T, E> = IOk<T> | IErr<E>;
 
 export { Ok, Err };
+export type { IOk, IErr };

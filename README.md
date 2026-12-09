@@ -345,6 +345,24 @@ const settings = Staquia.create(...options).mapErr((error) => new SettingsError(
 
 TypeScript keeps both types through the chain: `andThen` returns the errors of both steps, `mapErr` the new error type.
 
+#### Your own `Result`
+
+`Result` is a shape, the interfaces `IOk` and `IErr`, which the `Ok` and `Err` classes implement. So an app with its own `Result` classes uses staquia's results without converting them:
+
+- `andThen` and `orElse` accept any result with an `ok` property, like your own `Ok` and `Err`.
+- A staquia result fits your `Result` type when that type is also a shape: interfaces like `IOk` and `IErr` (they may list only the members you use), implemented by your classes. A type made of the classes themselves doesn't work, as a class with private fields only accepts its own instances.
+
+```ts
+// your app: the type is a shape, the classes keep their private fields
+interface IOk<T> { readonly ok: true; readonly value: T; inspectErr(fn: (error: never) => void): this }
+interface IErr<E> { readonly ok: false; readonly error: E; inspectErr(fn: (error: E) => void): this }
+type Result<T, E> = IOk<T> | IErr<E>;
+
+const tail: Result<IPosition, LexicalError> = list.tail(); // a staquia result, as it is
+```
+
+Check a result with `ok`, not with `instanceof`: `ok` works on every result, `instanceof Ok` only on the ones created by that same class.
+
 There are no event handlers for the overflow or the threshold: every failure is returned and checked synchronously, in the same place it happens. To check a position you already have, the system also exposes the same conditions:
 
 ```js

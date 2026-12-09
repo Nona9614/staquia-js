@@ -24,5 +24,7 @@ jobs:
       # The lockfile, and no install scripts of dependencies (see pnpm-workspace.yaml)
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc --noEmit -p .
+      # The tests too: the interop tests of results check the types, not only the runtime
+      - run: pnpm exec tsc --noEmit -p tests
       - run: pnpm run tests:ci
       - run: pnpm run bundle

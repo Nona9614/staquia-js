@@ -34,7 +34,7 @@ import type { IPositionResult } from "./results/position-result.js";
 import type { IPositionError } from "./errors/position-error.js";
 import type { LexicalErrorType } from "./errors/lexical-error.js";
 import type { CreateErrorType } from "./errors/create-error.js";
-import type { Result } from "./result.js";
+import type { Result, IOk, IErr } from "./result.js";
 import type { Item } from "./lists/lexical-item.js";
 import IStaquiaOptions, { IPresetOptions } from "./interfaces/options.js";
 import Ordering from "./unions/ordering.js";
@@ -61,6 +61,8 @@ export {
   LexicalErrorType,
   CreateErrorType,
   Result,
+  IOk,
+  IErr,
   Item,
   IStaquiaOptions,
   IPresetOptions,

@@ -23,6 +23,8 @@ import IListEditor from "./interfaces/list-editor.js";
 import IListSpacer from "./interfaces/list-spacer.js";
 import type INoisySystem from "./aggregates/noise/system.js";
 import INoiser from "./interfaces/noiser.js";
+import IOk from "./interfaces/ok.js";
+import IErr from "./interfaces/err.js";
 
 export {
   IAlgorithms,
@@ -49,6 +51,8 @@ export {
   IListSpacer,
   INoisySystem,
   INoiser,
+  IOk,
+  IErr,
 };
 
 // Unions

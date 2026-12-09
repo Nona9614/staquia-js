@@ -27,12 +27,16 @@ class ResultTestHelpers extends Spec {
   @test("map changes the value of an Ok and keeps an Err", "map")
   map() {
     assert.equal(ok.map((value) => value * 10).unwrap(), 20);
-    assert.equal(err.map(never).error, "failed");
+    const mapped = err.map(never);
+    assert.ok(!mapped.ok);
+    assert.equal(mapped.error, "failed");
   }
 
   @test("mapErr changes the error of an Err and keeps an Ok", "map")
   map_err() {
-    assert.equal(err.mapErr((error) => error.length).error, 6);
+    const changed = err.mapErr((error) => error.length);
+    assert.ok(!changed.ok);
+    assert.equal(changed.error, 6);
     assert.equal(ok.mapErr(never).unwrap(), 2);
   }
 
@@ -40,7 +44,9 @@ class ResultTestHelpers extends Spec {
   and_then() {
     assert.equal(ok.andThen((value) => new Ok(value + 1)).unwrap(), 3);
     assert.equal(ok.andThen(() => new Err("second")).ok, false);
-    assert.equal(err.andThen(never).error, "failed");
+    const stopped = err.andThen(never);
+    assert.ok(!stopped.ok);
+    assert.equal(stopped.error, "failed");
   }
 
   @test("orElse recovers from an Err and keeps an Ok", "chain")
@@ -91,7 +97,9 @@ class ResultTestHelpers extends Spec {
 
     const invalid = Staquia.create("!", "a", "z", 0, 15, 0.15);
     assert.equal(invalid.isErrAnd((error) => error instanceof CreateError), true);
-    assert.match(invalid.mapErr((error) => `settings: ${error.message}`).error ?? "", /^settings: /);
+    const renamed = invalid.mapErr((error) => `settings: ${error.message}`);
+    assert.ok(!renamed.ok);
+    assert.match(renamed.error, /^settings: /);
     assert.equal(
       invalid.orElse(() => Staquia.alphabet({ noise: "off" })).isOkAnd((system) => system.start().ok),
       true,
