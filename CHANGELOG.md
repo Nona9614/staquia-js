@@ -2,7 +2,8 @@
 
 Select a Staquia version below to view the changelog history:
 
-- [Staquia 0.10.0](#V0.10.0) **Current**
+- [Staquia 0.11.0](#V0.11.0) **Current**
+- [Staquia 0.10.0](#V0.10.0)
 - [Staquia 0.9.0](#V0.9.0)
 - [Staquia 0.8.0](#V0.8.0)
 - [Staquia 0.7.0](#V0.7.0)
@@ -11,6 +12,16 @@ Select a Staquia version below to view the changelog history:
 - [Staquia 0.5.0](#V0.5.0)
 - [Staquia 0.4.0](#V0.4.0) **Unstable, do not use**
 - [Staquia 0.3.4](#V0.3.4)
+
+## V0.11.0
+
+The same positions as 0.10.0. Results work with the `Result` of an app, without converting them.
+
+- `Result<T, E>` is the shape `IOk<T> | IErr<E>`, two new exported interfaces with the helpers of `Ok` and `Err`, which implement them. The classes keep their private fields, and the JavaScript is the same: only the types change. An app whose `Result` type is also a shape (its own interfaces, implemented by its own classes) takes staquia's results as they are, with no adapter.
+- `andThen` and `orElse` accept any result with an `ok` property, like the `Ok` and `Err` classes of an app. Before they only accepted staquia's classes, so a callback returning the app's result failed to compile.
+- **Breaking, types only:** a variable typed with the class gets an `IOk` or `IErr` now, so `const ok: Ok<T> = result` after checking `result.ok` becomes `const ok: IOk<T> = result`.
+- README: "Your own `Result`", and checking results with `ok` rather than `instanceof`.
+- CI type-checks the tests too.
 
 ## V0.10.0
 
